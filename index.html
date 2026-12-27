@@ -5,11 +5,13 @@
 <meta name="description" content="Explore AdaIR-5D across five image restoration tasks with paired examples, decoder traces, interactive Fourier analysis and independent experiments.">
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="insights.css"><link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.3/katex.min.css" integrity="sha512-wwIerpPiVdEWZ2AS02F4vwm3IGQY/tZe/JAeJSpMmQY9tDyNNR2Mt6p/4A8eZh7wb8ybxE/LmMTpH0tLwOSLjQ==" crossorigin="anonymous" referrerpolicy="no-referrer"><link rel="stylesheet" href="explain.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.3/katex.min.js" integrity="sha512-69PjZ8Bcn7Qvbt0/boZvdyaDYw/LGTh9H/UOpI7PKD1Ui9ykbt2oVsdPi3KaLmOnm7lQELLvDhDtJvmb/MNi/A==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 </head><body id="top">
 <a class="skip" href="#demo">Skip to interactive results</a>
 <header><div class="wrap">
 <a class="brand" href="#top"><img src="mark.svg" alt="">AdaIR</a>
-<nav id="nav"><a href="#demo">Demo</a><a href="#overview">Findings</a><a href="#method">Method</a><a href="#results">Results</a><a href="#paired">Paired scenes</a><a href="#lab">Frequency Lab</a><a href="#tests">Stress tests</a><a href="#citation">Citation</a></nav>
+<nav id="nav"><a href="#demo">Demo</a><a href="#overview">Findings</a><a href="#method">Method</a><a href="#results">Results</a><a href="#paired">Paired scenes</a><a href="#emptyMask">Empty mask</a><a href="#lab">Frequency Lab</a><a href="#tests">Stress tests</a><a href="#citation">Citation</a></nav>
 <a class="paper" href="#filmTour">▶ Watch film</a>
 <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Toggle navigation">☰</button>
 </div></header>
@@ -57,6 +59,7 @@
 <section id="overview"><div class="wrap">
 <small>Independent experiments</small>
 <h2>What we found</h2>
+<a class="lead" href="#emptyMask"><small>Main finding &nbsp; / &nbsp; Follow the evidence ↓</small><strong>AdaIR’s adaptive frequency mask never opens during training.</strong><span>The released code rounds both mask radii down to whole frequency bins. Every 128 × 128 training patch gives a radius of zero, the two mask factors receive no gradient, and none of the 806 runs on the three test sets that match the paper opened the mask.</span></a>
 <div class="numbers"><a href="#demo"><strong>5</strong>Restoration tasks</a><a href="#results"><strong>293</strong>Test pairs</a><a href="#lab"><strong>1,014</strong>Recorded runs</a><a href="masks.csv" download><strong>3,042</strong>Decoder masks ↓</a></div>
 <div class="stories">
 <a href="#results"><img src="trace/denoise_25-210088-25/output.png" alt="" loading="lazy"><small>Reproduction ↗</small><strong>The largest PSNR gap on the full sets is approximately 0.02 dB</strong><span>Compare our measurements with Table 5.</span></a>
@@ -68,6 +71,44 @@
 <div class="abstract"><h2>One model for five kinds of damage.</h2>
 <div><p>A rainy street and a dim room call for different corrections. AdaIR takes a single RGB image without a task label. It uses the image’s frequency content to guide a Transformer as it reconstructs details at three scales.</p>
 <p>Each adaptive frequency learning block (AFLB) splits a projection of the original input into low and high bands. The two branches exchange spatial and channel information before feeding it back into the decoder.</p></div></div>
+<div class="explainer" id="paper">
+<div class="explainHead"><small>Reading the paper &nbsp; / &nbsp; Motivation</small>
+<h3>Each degradation leaves its mark in a different band</h3>
+<p>The paper’s Fig. 1 subtracts each degraded image from its clean target and inspects the Fourier spectrum of the difference. We repeated that measurement on our own pairs. Low light and haze pile the difference into the center of the spectrum, the lowest frequencies. Gaussian noise spreads it across every frequency. That contrast is why AdaIR splits each feature map into a low and a high band.</p></div>
+<div class="residuals" id="fig1Thumbs"></div>
+<div class="chartCard"><div class="row"><div class="buttons" id="fig1Mode"></div><a href="spectra.csv" download>Curve data ↓</a></div>
+<div class="plot" id="fig1Plot"></div>
+<div class="legendRow" id="fig1Legend"></div></div>
+<p class="fine" id="fig1Note"></p>
+<div class="scroll dataTable text"><table id="fig1Table"></table></div>
+<p>The paper reads this plot to choose its cutoff. It sets <em>k</em> = 128 “as the curve junction is relatively small in Fig. 1” (<a href="https://arxiv.org/pdf/2403.14614#page=6" target="_blank" rel="noopener">p. 6</a>), so the low band spans at most 2<em>H</em>/<em>k</em> = 1/64 of each axis. In our measurement the rain, haze and low-light curves fall below the noise curve between 0.19<em>H</em> and 0.41<em>H</em>, more than ten times wider. Step 4 below shows what the choice does on a 128 × 128 training patch.</p>
+<details><summary>How we repeated Fig. 1</summary>
+<p>For each pair we subtract the degraded image from the clean target in the 0–1 range, take an unnormalized 2D FFT of each RGB channel and move zero frequency to the center. A band of side <em>t</em> covers the central fraction <em>t</em> of each axis. That matches the paper’s square of side <em>tH</em> after it resizes every spectrum to 320 × 320, measured here without resampling. The first view averages log amplitude inside the band, as in Fig. 1. The second reports the share of residual energy, Σ|<em>F</em>|², inside it.</p>
+<p>Curves average over all pairs of a task. Each thumbnail shows the log amplitude for the first demo scene of that task. The paper does not state its normalization or channel handling, so our absolute values differ from its plot. Compare the order of the curves.</p></details>
+</div>
+<div class="explainer" id="equations">
+<div class="explainHead"><small>Reading the paper &nbsp; / &nbsp; Equations 1–8</small>
+<h3>One AFLB, step by step</h3>
+<p>An adaptive frequency learning block receives the decoder features <em>X</em> and the degraded image <em>I</em>. We follow the paper’s equations and the released <a href="https://github.com/c-yn/AdaIR/blob/ccb8b98e49614e07badd0641e5163fa7635c2f02/net/model.py" target="_blank" rel="noopener">model.py</a>. From step 2 on, <em>H</em> × <em>W</em> is the block’s own feature size. Shapes are for AFLB 3.</p></div>
+<div class="row"><div class="buttons" id="eqSize"></div><span class="verdict" id="eqNote" aria-live="polite"></span></div>
+<ol class="steps">
+<li><div><h4>Locate the three blocks</h4><p>AFLB 1 follows the latent level, AFLB 2 decoder level 3 and AFLB 3 decoder level 2. Each uses four attention heads.</p></div><div class="eq" data-tex="\begin{gathered}X^{(i)}\in\mathbb{R}^{C_i\times\frac{H}{s_i}\times\frac{W}{s_i}}\\ (C_i,s_i)\in\{(384,8),\,(192,4),\,(96,2)\}\end{gathered}"></div><div class="shape" data-shape="blocks"></div></li>
+<li><div><h4>Project the degraded image</h4><p>The block resizes the RGB input to its feature size and projects it to <em>C</em> channels with <code>conv1</code>.</p></div><div class="eq" data-tex="P=\mathrm{Conv}_{3\times3}\big(\mathrm{Resize}(I)\big)\in\mathbb{R}^{C\times H\times W}"></div><div class="shape" data-shape="project"></div></li>
+<li><div><h4>Predict the band size, Eq. 1</h4><p>Global average pooling and two 1 × 1 convolutions give two factors between 0 and 1. In the code this is <code>rate_conv</code>.</p></div><div class="eq" data-tex="\begin{gathered}[\alpha,\beta]=\sigma\Big(W_2\,\mathrm{GELU}\big(W_1\,\mathrm{GAP}(P)\big)\Big)\\ W_1\in\mathbb{R}^{\frac{C}{8}\times C},\qquad W_2\in\mathbb{R}^{2\times\frac{C}{8}}\end{gathered}"></div><div class="shape" data-shape="factors"></div></li>
+<li><div><h4>Cut the low-frequency mask</h4><p>The paper sets the half-sizes to α<em>H</em>/<em>k</em> and β<em>W</em>/<em>k</em> with <em>k</em> = 128. The released code rounds down twice and keeps a half-open rectangle around zero frequency, shared by all channels.</p></div><div class="eq" data-tex="\begin{gathered}r_h=\Big\lfloor\big\lfloor\tfrac{H}{k}\big\rfloor\alpha\Big\rfloor,\qquad r_w=\Big\lfloor\big\lfloor\tfrac{W}{k}\big\rfloor\beta\Big\rfloor\\ M_l[u,v]=1\iff\tfrac{H}{2}-r_h\le u<\tfrac{H}{2}+r_h,\ \ \tfrac{W}{2}-r_w\le v<\tfrac{W}{2}+r_w\end{gathered}"></div><div class="shape" data-shape="mask"></div></li>
+<li><div><h4>Split the spectrum, Eq. 4</h4><p>𝒮 moves zero frequency to the center. The code keeps the magnitude of each inverse transform. The half-open rectangle is not conjugate-symmetric, so the inverse transform is complex.</p></div><div class="eq" data-tex="\begin{gathered}F=\mathcal{S}\big(\mathcal{F}(P)\big)\\ P_l=\big|\mathcal{F}^{-1}\mathcal{S}^{-1}(M_l\odot F)\big|\\ P_h=\big|\mathcal{F}^{-1}\mathcal{S}^{-1}\big((1-M_l)\odot F\big)\big|\end{gathered}"></div><div class="shape" data-shape="split"></div></li>
+<li><div><h4>Mine each band, Eqs. 2–3</h4><p>Each band queries the decoder features. Attention runs between channels, so each head’s map is (<em>C</em>/<em>h</em>) × (<em>C</em>/<em>h</em>) and the cost grows linearly with the pixel count. Rows of Q̄ and K̄ are L2-normalized.</p></div><div class="eq" data-tex="\begin{gathered}\hat X_\ast=W_o\,\mathrm{softmax}\big(\tau\,\bar Q_\ast\bar K^{\top}\big)V,\qquad \ast\in\{l,h\}\\ Q_\ast=\mathrm{DW}(W_qP_\ast),\qquad [K;V]=\mathrm{DW}(W_{kv}X)\end{gathered}"></div><div class="shape" data-shape="mine"></div></li>
+<li><div><h4>Exchange information, Eqs. 5–8</h4><p>The high band gives the low band a spatial map, the H-L unit. The low band gives the high band channel weights, the L-H unit.</p></div><div class="eq" data-tex="\begin{gathered}A_{H\to L}=\sigma\big(\mathrm{Conv}_{7\times7}[\,\mathrm{mean}_c\,\hat X_h;\ \mathrm{max}_c\,\hat X_h\,]\big)\\ A_{L\to H}=\sigma\big(\mathrm{MLP}(\mathrm{GAP}\,\hat X_l)+\mathrm{MLP}(\mathrm{GMP}\,\hat X_l)\big)\\ X_m=\mathrm{Conv}_{1\times1}\big(\hat X_l\odot A_{H\to L}+\hat X_h\odot A_{L\to H}\big)\end{gathered}"></div><div class="shape" data-shape="modulate"></div></li>
+<li><div><h4>Merge into the decoder</h4><p>A last cross-attention lets <em>X</em> query the modulated features. Per-channel scales γ and η blend the result with <em>X</em>. γ starts at zero, so each block begins as the identity.</p></div><div class="eq" data-tex="\begin{gathered}Y=\gamma\odot\mathrm{CA}(X,\,X_m)+\eta\odot X\\ \gamma,\eta\in\mathbb{R}^{C\times1\times1},\qquad \gamma_0=\mathbf{0},\ \ \eta_0=\mathbf{1}\end{gathered}"></div><div class="shape" data-shape="merge"></div></li>
+</ol>
+<div class="derive"><small>Derivation &nbsp; / &nbsp; 128 × 128 training patch</small><h4>What the equations reduce to during training</h4>
+<p>Every training crop is 128 × 128, so the three blocks see at most 64 × 64 features and the inner floor in step 4 is zero.</p>
+<div class="eq" data-tex="H\le 64<k\ \Rightarrow\ \big\lfloor\tfrac{H}{k}\big\rfloor=0\ \Rightarrow\ r_h=r_w=0\ \Rightarrow\ M_l=\mathbf{0}"></div>
+<div class="eq" data-tex="\begin{gathered}P_l=\big|\mathcal{F}^{-1}\mathcal{S}^{-1}(\mathbf{0})\big|=\mathbf{0}\\ P_h=\big|\mathcal{F}^{-1}\mathcal{F}(P)\big|=|P|\end{gathered}"></div>
+<div class="eq" data-tex="\begin{gathered}Q_l=\mathrm{DW}(W_q\,\mathbf{0})=\mathbf{0}\ \Rightarrow\ \mathrm{softmax}(\mathbf{0})=\tfrac{h}{C}\,\mathbf{1}\mathbf{1}^{\top}\\ \Rightarrow\ \hat X_l=W_o\,\tfrac{h}{C}\,\mathbf{1}\mathbf{1}^{\top}V\end{gathered}"></div>
+<div class="eq" data-tex="\frac{\partial r_h}{\partial\alpha}=\frac{\partial r_w}{\partial\beta}=0\ \Rightarrow\ \frac{\partial\mathcal{L}}{\partial W_1}=\frac{\partial\mathcal{L}}{\partial W_2}=\mathbf{0}"></div>
+<p>The low branch never sees an image band. It returns a per-head channel average of the projected decoder features. The high branch receives the unfiltered projection, and the mask generator never learns. The paper’s unrounded formula does not change this, because α<em>H</em>/<em>k</em> ≤ 64/128 is less than one frequency bin. <a href="#emptyMask">See the evidence ↓</a></p></div>
+</div>
 <div class="studio">
 <div class="row"><div><small>RECORDED WALKTHROUGH &nbsp; / &nbsp; AFLB 3</small><h3>Follow the signal</h3></div><select id="walkScene" aria-label="Recorded scene"></select></div>
 <div class="row"><div id="methodSteps" class="buttons"></div><button id="playSteps">▶ Play steps</button></div>
@@ -111,10 +152,69 @@
 <div class="scroll"><table><thead><tr><th>Degradation</th><th>Input PSNR</th><th>Output PSNR</th><th>Input SSIM</th><th>Output SSIM</th></tr></thead><tbody id="matchedScores"></tbody></table></div>
 <p class="fine">We compared the clean RGB arrays after cropping and removed one duplicate, keeping rain-003 over rain-004. Scores are image-wise means over 24 unique targets. PSNR is in dB. Rain and noise have different starting severities, so these scores do not rank task difficulty.</p></details>
 </div></section>
+<section id="emptyMask"><div class="wrap">
+<small>Key finding &nbsp; / &nbsp; Adaptive mask</small>
+<h2>The mask that never opens</h2>
+<p class="lede">AdaIR’s mask generator is meant to move the boundary between low and high frequencies for each degradation. In the released code and checkpoint, that boundary never forms during training, and it stays shut on the three test sets that match Table 5. Three independent checks agree.</p>
+<div class="reasons">
+<article><span>01 / SIZE</span><h3>Training patches are too small</h3><p>Training crops are 128 × 128, so the blocks see 16, 32 and 64 px feature maps. ⌊<em>H</em>/128⌋ = 0 makes both radii zero for any α and β. The low branch receives exact zeros on every training step.</p><a href="#radius">Try the radius calculator ↓</a></article>
+<article><span>02 / GRADIENT</span><h3>Rounding blocks learning</h3><p>The radii pass through <code>.int()</code>, which carries no gradient. One training step leaves 24 parameter tensors, 242,694 values, without a gradient. In the released weights the mask generator still matches its random initialization.</p><a href="#audit">See which weights never moved ↓</a></article>
+<article><span>03 / TESTING</span><h3>The matching test sets keep it shut</h3><p>On BSD68, Rain100L and LOL-v1, the largest gap to Table 5 is about 0.02 dB. None of their 806 recorded runs opened a mask in any block. Masks opened only in block 3, for inputs at least 512 px on both sides: tall SOTS frames, GoPro frames and resized crops.</p><a href="#lab">Inspect the mask records ↓</a></article>
+</div>
+<div class="card" id="radius">
+<small>Check 1 &nbsp; / &nbsp; Feature size</small>
+<h3>When would the mask open?</h3>
+<p>Enter an input size to apply the released rounding with the recorded mean α and β of each block. Opening block 3 takes at least 512 px on both sides. Block 2 needs 1,536 px of height, because its recorded α stays below 0.5.</p>
+<div class="calcInputs"><label>Width<input id="calcW" type="number" inputmode="numeric" min="16" max="8192" step="16" value="128"></label><label>Height<input id="calcH" type="number" inputmode="numeric" min="16" max="8192" step="16" value="128"></label><output id="calcCrop"></output></div>
+<div class="buttons" id="radiusPresets"></div>
+<div class="scroll dataTable text"><table id="radiusTable"><thead><tr><th>Block</th><th>Feature map</th><th>Low band</th><th>Vertical radius</th><th>Horizontal radius</th><th>Opens from (W × H)</th></tr></thead><tbody></tbody></table></div>
+<p class="verdict" id="calcVerdict" aria-live="polite"></p>
+<p class="fine">α and β vary by less than 0.03 across all 1,014 recorded runs, so the means decide each outcome. The benchmark and this calculator center-crop to multiples of 16.</p>
+</div>
+<div class="card" id="audit">
+<small>Check 2 &nbsp; / &nbsp; Gradients and weights</small>
+<h3>Which parameters can learn?</h3>
+<p>We ran one training step of the official model on a 128 × 128 patch and listed every tensor whose gradient is missing or exactly zero. γ starts at zero, which blocks every AFLB gradient on the first step only, so the audit sets γ = 0.1 to represent the rest of training.</p>
+<div class="scroll dataTable text"><table id="deadTable"><thead><tr><th>Tensor in each AFLB</th><th>Role</th><th>Values in AFLB 1 / 2 / 3</th><th>Why there is no gradient</th><th>If the mask opens</th></tr></thead><tbody></tbody></table></div>
+<p class="verdict" id="deadTotal"></p>
+<div class="split2">
+<div><h4>What the released weights show</h4>
+<p>PyTorch initializes these convolutions from U(−<em>b</em>, <em>b</em>) with <em>b</em> = 1/√fan_in. A tensor that never received a gradient should still fit inside that bound, with the spread of a uniform draw.</p>
+<div class="scroll dataTable text"><table id="forensicTable"><thead><tr><th>Group</th><th>Tensors</th><th>max |w| / b</th><th>std / init std</th><th>Reading</th></tr></thead><tbody></tbody></table></div></div>
+<div><h4>Twelve identical temperatures</h4>
+<p>Each attention head has a temperature τ that starts at 1. AdamW multiplies every weight by (1 − lr · λ) at each step. A tensor with zero gradient changes by that factor alone, so all 12 low-branch temperatures end at the same value.</p>
+<div class="temps" id="temps"></div>
+<p class="fine">Four heads per block. The low-branch query weights shrank by the same factor. Their spread is 0.41 of the initial spread.</p></div>
+</div>
+</div>
+<div class="card" id="factors">
+<small>Check 2, continued &nbsp; / &nbsp; Recorded factors</small>
+<h3>α and β never leave 0.5</h3>
+<p>A sigmoid of a small random projection lands near σ(0) = 0.5, and that is what 3,042 recorded masks show. Because ⌊2α⌋ = 1 only when α ≥ 0.5, the side of 0.5 a block lands on decides whether a feature map of 256–383 px opens.</p>
+<div class="chartCard"><div class="plot" id="factorPlot"></div></div>
+<div class="scroll dataTable"><table id="factorTable"><thead><tr><th>Block and factor</th><th>Minimum</th><th>Mean</th><th>Maximum</th><th>Above 0.5</th></tr></thead><tbody></tbody></table></div>
+</div>
+<div class="card" id="force">
+<small>Check 3 &nbsp; / &nbsp; Inference-only interventions</small>
+<h3>What if we force the mask?</h3>
+<p>We changed only how each block builds its mask, or removed the block’s attention term, and kept every weight. Forcing the mask shut changes no pixel on these sets, because it was already shut. Opening a 2 × 2 or 10 × 10 band moves mean PSNR by at most <span id="openMax">0.02</span> dB.</p>
+<div class="scroll dataTable text"><table id="forceTable"><thead></thead><tbody></tbody></table></div>
+<p class="fine" id="forceNote"></p>
+<div class="row"><a href="interventions.csv" download>Per-image interventions ↓</a><a href="mask-audit.csv" download>Weight statistics ↓</a><a href="masks.csv" download>3,042 mask records ↓</a></div>
+</div>
+<div class="takeaway">
+<div><small>What this means</small><h3>The gains do not come from adaptive frequency selection</h3>
+<p>Our Table 5 reproduction on the three full sets ran with the low branch fed zeros. The AFLB still contributes. Removing its attention term costs 0.13 dB on LOL-v1, though only 0.008 dB on BSD68. Whatever it adds comes from cross-attention with the unfiltered projection and from the gates, not from a learned frequency boundary.</p></div>
+<div><small>Limits of this check</small><ul>
+<li>We tested the released code at commit ccb8b98 and the released AdaIR-5D weights. The paper’s ablations may have used other code.</li>
+<li>Table 7 credits the mask generator with +0.72 dB over a fixed 10 × 10 mask. With this code and 128 × 128 patches, that row would have trained with an empty mask.</li>
+<li>We did not retrain. A soft or straight-through mask, a smaller <em>k</em> or larger patches would let the boundary learn. Whether that helps is an open question.</li></ul></div>
+</div>
+</div></section>
 <section id="lab"><div class="wrap"><small>03 &nbsp; / &nbsp; FREQUENCY LAB</small>
 <h2>When does the mask become empty?</h2>
 <div class="maskSummary"><div><p>Across 1,014 runs, the first two decoder blocks always produced empty low-frequency masks. Only 48 runs retained any low frequencies in the third block.</p>
-<p class="fine">Each run records three blocks. Runs include repeated scenes under different conditions. An empty mask can still yield a nonzero attention output. <a href="#traces">Inspect the decoder ↓</a></p></div>
+<p class="fine">Each run records three blocks. Runs include repeated scenes under different conditions. An empty mask can still yield a nonzero attention output. <a href="#traces">Inspect the decoder ↓</a> · <a href="#emptyMask">Why the mask stays empty ↑</a></p></div>
 <div id="maskCounts"><small>Nonempty masks per block</small><div>AFLB 1<meter min="0" max="1014" value="0"></meter><b>0 / 1,014</b></div><div>AFLB 2<meter min="0" max="1014" value="0"></meter><b>0 / 1,014</b></div><div>AFLB 3<meter min="0" max="1014" value="48"></meter><b>48 / 1,014</b></div></div></div>
 <h3>Same view, different resolution</h3>
 <p>We resized a fixed crop of the glass towers. In block 3, the learned factors barely moved. Rounding the radii down to whole bins changed the central mask from empty to 2 × 2. Select a size to inspect the recorded features.</p>
@@ -209,4 +309,4 @@
 <p>Evaluation images come from BSD68 (color), Rain100L, RESIDE SOTS-Outdoor, GoPro and LOL-v1. See the <a href="https://github.com/c-yn/AdaIR/blob/main/INSTALL.md">authors’ data guide</a> for dataset sources. Visual references for the presentation include <a href="https://rover-xingyu.github.io/LoopViM/">LoopViM</a>, <a href="https://cat-4d.github.io/">CAT4D</a> and <a href="https://kaist-viclab.github.io/AVSR-Diff/">AVSR-Diff</a>.</p>
 <div class="buttons"><a href="masks.csv" download>3,042 mask records ↓</a><a href="conditions.csv" download>Experiment scores ↓</a><a href="https://arxiv.org/abs/2403.14614">arXiv ↗</a></div></details>
 </div></section></main><footer class="wrap row">AdaIR · ICLR 2025 reproduction<a href="#top">Back to top ↑</a></footer>
-<script src="samples.js"></script><script src="data.js"></script><script src="fft.js"></script><script src="lab.js"></script><script src="project.js"></script><script src="insights.js"></script><script src="visuals.js"></script><script src="study/records.js"></script><script src="studio.js"></script><script src="sweep.js"></script><script src="tour.js"></script></body></html>
+<script src="samples.js"></script><script src="data.js"></script><script src="fft.js"></script><script src="lab.js"></script><script src="project.js"></script><script src="insights.js"></script><script src="visuals.js"></script><script src="study/records.js"></script><script src="studio.js"></script><script src="sweep.js"></script><script src="tour.js"></script><script src="spectra.js"></script><script src="audit.js"></script><script src="interventions.js"></script><script src="explain.js"></script></body></html>

@@ -9,8 +9,10 @@ This is an independent course reproduction of **Cui et al., ICLR 2025**. We used
 ## Explore the experiments
 
 - [Compare restored images](https://qtfyreg23.github.io/AdaIR-Project/#demo) — drag the divider, pinch or scroll to zoom, and inspect matching crops against the clean target.
+- [Read the paper step by step](https://qtfyreg23.github.io/AdaIR-Project/#paper) — see the paper’s Fig. 1 measured again on our pairs, then follow Equations 1–8 with tensor shapes for a training patch or a test image.
 - [Follow the signal](https://qtfyreg23.github.io/AdaIR-Project/#method) — step through six recorded inputs, the frequency split and the spatial and channel gates in decoder block 3.
 - [Compare matched scenes](https://qtfyreg23.github.io/AdaIR-Project/#paired) — inspect rain and noise on 24 identical clean targets, with synchronized dividers and residual spectra.
+- [See why the mask never opens](https://qtfyreg23.github.io/AdaIR-Project/#emptyMask) — try the radius calculator, the gradient audit, the weight statistics and inference-only interventions.
 - [Explore the frequency lab](https://qtfyreg23.github.io/AdaIR-Project/#lab) — inspect the learned masks or try a separate [browser FFT](https://qtfyreg23.github.io/AdaIR-Project/#fft). The sliders change a grayscale signal experiment. Model predictions are precomputed.
 - [Stress-test the model](https://qtfyreg23.github.io/AdaIR-Project/#tests) — compare seven noise levels, mixed degradations and [four exceptions](https://qtfyreg23.github.io/AdaIR-Project/#limits).
 
@@ -28,9 +30,11 @@ We evaluated 293 pairs on an NVIDIA GeForce RTX 5050 Laptop GPU in FP32, one ima
 
 On the three full sets, mean PSNR was within 0.02 dB of the paper at the displayed precision. SOTS-Outdoor and GoPro used evenly spaced subsets. The 25 examples in the viewer were selected separately for inspection.
 
+**Main finding: the adaptive mask never opens.** The released code sets the mask radii to ⌊⌊H/128⌋·α⌋ and ⌊⌊W/128⌋·β⌋. On the 128 × 128 training patches every radius is zero, so the low-frequency branch only ever received zeros, and the `.int()` rounding gives the mask generator no gradient. The released weights agree: the generator still matches its random initialization, and all 12 low-branch attention temperatures share one value, 0.409641. None of the 806 recorded runs on BSD68, Rain100L and LOL-v1 opened a mask. On BSD68 and LOL-v1, forcing it shut changes no pixel, and opening a 10 × 10 band moves mean PSNR by at most 0.02 dB. [Read the evidence](https://qtfyreg23.github.io/AdaIR-Project/#emptyMask).
+
 **What changed with resolution?** Across 1,014 instrumented runs, the first two decoder blocks always had empty low-frequency masks. In block 3, 48 masks were nonempty. In a separate [nine-size sweep](https://qtfyreg23.github.io/AdaIR-Project/#denseProbe), both scenes first retained four bins at 512 px. This observation is limited to the tested inputs and checkpoint.
 
-[Per-image scores](per-image.csv) · [Evaluation summary](evaluation.csv) · [Matched pairs](study/pairs.csv) · [Mask records](masks.csv) · [Attention checks](attention.csv) · [Resolution sweep](resolution.csv) · [Stress tests](summary.csv)
+[Per-image scores](per-image.csv) · [Evaluation summary](evaluation.csv) · [Matched pairs](study/pairs.csv) · [Mask records](masks.csv) · [Attention checks](attention.csv) · [Resolution sweep](resolution.csv) · [Stress tests](summary.csv) · [Mask interventions](interventions.csv) · [Weight statistics](mask-audit.csv) · [Fig. 1 curves](spectra.csv)
 
 ## Run locally
 
@@ -49,6 +53,7 @@ python -m http.server 8000 --bind 127.0.0.1
 | [index.html](index.html), [site.css](site.css), [project.js](project.js) | Page layout, viewer, metrics and navigation |
 | [insights.js](insights.js), [studio.js](studio.js), [visuals.js](visuals.js) | Paper comparisons, recorded animation, shared scenes and canvas effects |
 | [fft.js](fft.js), [lab.js](lab.js), [tour.js](tour.js) | Fourier transform, trace viewer, resolution plot and film chapters |
+| [explain.js](explain.js), [explain.css](explain.css), [spectra.js](spectra.js), [audit.js](audit.js), [interventions.js](interventions.js), [spectra](spectra) | Paper walkthrough with KaTeX equations, the Fig. 1 repeat and the empty-mask evidence |
 | [assets](assets), [trace](trace), [study](study), [limits](limits) | Saved images, model recordings, paired data and failure cases |
 | [architecture.drawio](architecture.drawio), [architecture.svg](architecture.svg), [adair.mp4](adair.mp4) | Editable diagram, web figure and original silent film |
 | [experiments](experiments) | Dataset preparation, inference, analysis, page export, film rendering and browser tests |

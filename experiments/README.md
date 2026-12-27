@@ -57,6 +57,22 @@ python experiments/scale9.py
 - The paired study checks the reference pixels and deduplicates 25 matches into 24 clean scenes. Its six instrumented replays and the separate 18-run resolution sweep check existing saved images. Recomputing on another numerical backend may affect exact pixel comparisons.
 - The inference scripts reuse cached records. Keep results from different checkpoints and dataset revisions in separate working copies.
 
+## Mask audit, interventions and Fig. 1
+
+These scripts test whether the adaptive low-frequency mask ever opens. Run them after the evaluation above.
+
+```powershell
+python experiments/mask_audit.py
+python experiments/mask_interventions.py
+python experiments/fig1_spectra.py
+```
+
+- [mask_audit.py](mask_audit.py) runs one training step of the official model on a 128 × 128 patch and lists every parameter without a gradient. It then compares those tensors in the released weights with PyTorch’s default initialization and summarizes α and β from `masks.csv`. It writes `mask-audit.csv` and `audit.js`.
+- [mask_interventions.py](mask_interventions.py) reruns the benchmark inputs with five mask variants: the released code, a mask forced shut, 2 × 2 and 10 × 10 bands forced open, and each block’s attention term removed. It writes `interventions.csv` and `interventions.js`. It uses CUDA, then Apple MPS, then the CPU.
+- [fig1_spectra.py](fig1_spectra.py) repeats the measurement behind the paper’s Fig. 1 on the saved pairs in `results/phase2`. It writes `spectra.csv`, `spectra.js` and the five thumbnails in `spectra/`.
+- [weights.py](weights.py) loads `checkpoints/adair5d.ckpt` when it exists. Otherwise it reads `checkpoints/adair-5d-f32.gguf`, an F32 GGUF copy of the same tensors from [cstr/adair-GGUF](https://huggingface.co/cstr/adair-GGUF) (SHA-256 `56840ae2…cfd9189`). That copy needs `pip install gguf`. We checked it against the CUDA records: 90 recorded α and β values agree within 3.6 × 10⁻⁷, and per-image PSNR on LOL-v1 within 0.005 dB.
+- Without `results/phase2`, the scripts read `datasets/test` in the benchmark layout. Inputs, crops, subsets and noise seeds match the benchmark.
+
 ## Film and tests without GPU inference
 
 The film uses the checked-in images, gate weights and resolution CSV. Rendering uses Windows Segoe UI and FFmpeg from the Windows imageio-ffmpeg wheel. The preview mode writes stills to `results/phase9` and refreshes the cover. Omit `--proof` to render the full MP4.
