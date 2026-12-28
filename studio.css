@@ -114,7 +114,7 @@ header .wrap{flex-wrap:nowrap}
 .studioLinks a:active{transform:translateY(2px);box-shadow:0 1px 0 #328b8c}
 .studioLinks svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 .studioLinks svg:last-child{width:13px;height:13px}
-@media(max-width:1200px){
+@media(max-width:960px){
  header #menu{display:block;background:none;border:none;color:#fff;font-size:21px;padding:6px}
  .headerActions{margin-left:auto}
  header .headerActions .paper{display:inline}

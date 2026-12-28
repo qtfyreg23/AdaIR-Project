@@ -15,7 +15,7 @@ const url='https://qtfyreg23.github.io/AdaIR-Project/';
  const data=await p.evaluate(()=>{const r=performance.getEntriesByType('resource');return {w:innerWidth,h:innerHeight,bytes:r.reduce((s,e)=>s+e.transferSize,0),requests:r.length,initialVideo:r.filter(e=>e.name.endsWith('.mp4')).length,heroReady:Math.round(performance.now()),overflow:document.documentElement.scrollWidth-innerWidth}});
  console.log(data);assert.equal(data.overflow,0);assert.equal(data.initialVideo,0);
  if(mobile){
- await p.tap('#menu');await p.tap('nav a[href="#paired"]');await p.tap('#pairNext');
+ await p.tap('#menu');await p.tap('#resultsToggle');await p.tap('nav a[href="#paired"]');await p.tap('#pairNext');
  assert.equal(await p.inputValue('#matchScene'),'210088');
  await p.evaluate(()=>window.scrollTo(0,0));await p.tap('header .paper');await p.tap('#chapters button:nth-child(5)');
  await p.waitForFunction(()=>reel.currentTime>43.15&&!reel.paused);

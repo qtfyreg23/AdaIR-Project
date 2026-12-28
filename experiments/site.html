@@ -5,35 +5,50 @@
 <script defer src="explore/language.js?v=d909c315a8"></script>
 <meta name="description" content="Explore AdaIR-5D across five image restoration tasks with paired examples, decoder traces, interactive Fourier analysis and independent experiments.">
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="site.css?v=0e1bd497fd">
-<link rel="stylesheet" href="insights.css"><link rel="stylesheet" href="studio.css?v=c1dc6288af">
-<link rel="stylesheet" href="explain.css?v=2d5372d529">
+<link rel="stylesheet" href="insights.css"><link rel="stylesheet" href="studio.css?v=20a09512b0">
+<link rel="stylesheet" href="explain.css?v=b835436986">
 <link rel="stylesheet" href="gains.css">
+<link rel="stylesheet" href="navigation.css?v=8b94d444f5">
 <style>.headerActions,#language{display:flex;align-items:center;white-space:nowrap}#language{appearance:none;gap:6px}</style></head><body id="top">
 <a class="skip" href="#demo">Skip to interactive results</a>
 <header><div class="wrap">
 <a class="brand" href="#top"><img src="mark.svg" alt="">AdaIR</a>
-<nav id="nav">
-<a href="#demo" data-zh="演示">Demo</a>
-<a href="#filmTour" data-zh="视频">Film</a>
-<a href="#overview" data-zh="发现">Findings</a>
-<a href="#method" data-zh="方法">Method</a>
-<a href="#results" data-zh="结果">Results</a>
-<a href="#gains" data-zh="逐图增益">Gains</a>
-<a href="#limits" data-zh="失败案例">Failures</a>
-<a href="#paired" data-zh="同场景对比">Paired scenes</a>
-<a href="#tests" data-zh="压力测试">Stress tests</a>
-<a href="#emptyMask" data-zh="掩码研究">Masks</a>
-<a href="#lab" data-zh="频域实验室">Frequency Lab</a>
-<a href="#traces" data-zh="解码器">Decoder</a>
-<a href="#fft" data-zh="FFT">FFT</a>
-<a href="#citation" data-zh="引用">Citation</a>
+<nav id="nav" aria-label="Sections">
+<a href="#demo" data-number="01" data-zh="演示">Demo</a>
+<a class="nav-film" href="#filmTour" data-number="02" data-zh="视频">Film</a>
+<a href="#overview" data-number="03" data-zh="概览">Overview</a>
+<a href="#method" data-number="04" data-zh="方法">Method</a>
+<div class="nav-group">
+<button type="button" id="resultsToggle" aria-expanded="false" aria-controls="resultsPanel" data-zh="评测结果">Results</button>
+<div class="nav-panel" id="resultsPanel" hidden>
+<small data-zh="模型评测">Evaluation</small>
+<a href="#results" data-number="05"><span data-zh="基准评测">Benchmark results</span><span data-zh="对照论文中的五项任务">Compare five tasks with the paper</span></a>
+<a href="#gains" data-number="06"><span data-zh="逐图增益">Per-image gains</span><span data-zh="查看全部 1,794 对测试图像">Explore all 1,794 test pairs</span></a>
+<a href="#limits" data-number="07"><span data-zh="失败案例">Failure cases</span><span data-zh="查看 4 个指标下降的案例">Inspect four examples of score drops</span></a>
+<hr>
+<a href="#paired" data-number="08"><span data-zh="同场景对比">Paired scenes</span><span data-zh="对比同一场景的雨和噪声">Compare rain and noise on the same scene</span></a>
+<a href="#tests" data-number="09"><span data-zh="压力测试">Stress tests</span><span data-zh="分析噪声强度与混合退化">Test noise levels and mixed degradations</span></a>
+</div>
+</div>
+<div class="nav-group">
+<button type="button" id="researchToggle" aria-expanded="false" aria-controls="researchPanel" data-zh="机理研究">Research</button>
+<div class="nav-panel" id="researchPanel" hidden>
+<small data-zh="频域分析">Frequency analysis</small>
+<a href="#emptyMask" data-number="10"><span data-zh="自适应掩码">Adaptive masks</span><span data-zh="查看掩码何时开启">See when the mask opens</span></a>
+<a href="#lab" data-number="11"><span data-zh="频域实验室">Frequency Lab</span><span data-zh="探索 50 种实测条件">Explore 50 recorded conditions</span></a>
+<a href="#traces" data-number="12"><span data-zh="解码器特征">Decoder features</span><span data-zh="查看三个解码模块的中间特征">Inspect three decoder blocks</span></a>
+<a href="#fft" data-number="13"><span data-zh="傅里叶分析">Fourier analysis</span><span data-zh="分离低频和高频分量">Separate low and high frequencies</span></a>
+</div>
+</div>
+<a href="#citation" data-number="14" data-zh="引用">Citation</a>
 </nav>
 <div class="headerActions">
 <a class="paper" href="#filmTour">▶ Watch film</a>
 <button type="button" id="language" lang="zh-CN"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></svg><span>中文</span></button>
 </div>
 <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Toggle navigation">☰</button>
-</div></header>
+</div><div id="readingProgress" aria-hidden="true"></div></header>
+<a id="backTop" href="#top" aria-label="Back to top" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></a>
 <main>
 <div class="night">
 <div class="mast"><canvas id="waves" aria-hidden="true"></canvas>
@@ -340,5 +355,6 @@
 <p>Evaluation images come from BSD68 (color), Rain100L, RESIDE SOTS-Outdoor, GoPro and LOL-v1. See the <a href="https://github.com/c-yn/AdaIR/blob/main/INSTALL.md">authors’ data guide</a> for dataset sources. Visual references for the presentation include <a href="https://rover-xingyu.github.io/LoopViM/">LoopViM</a>, <a href="https://cat-4d.github.io/">CAT4D</a> and <a href="https://kaist-viclab.github.io/AVSR-Diff/">AVSR-Diff</a>.</p>
 <div class="buttons"><a href="masks.csv" download>3,042 mask records ↓</a><a href="conditions.csv" download>Experiment scores ↓</a><a href="https://arxiv.org/abs/2403.14614">arXiv ↗</a></div></details>
 </div></section></main><footer class="wrap row">AdaIR · ICLR 2025 reproduction<a href="#top">Back to top ↑</a></footer>
-<script src="samples.js"></script><script src="data.js"></script><script src="fft.js"></script><script src="lab.js"></script><script src="project.js"></script><script src="insights.js"></script><script src="visuals.js"></script><script src="study/records.js"></script><script src="studio.js"></script><script src="sweep.js"></script><script src="tour.js"></script><script src="spectra.js"></script><script src="audit.js"></script><script src="natural-masks.js"></script><script src="interventions.js"></script><script src="explain.js"></script>
-<script src="scores.js"></script><script src="gains.js"></script></body></html>
+<script src="samples.js"></script><script src="data.js"></script><script src="fft.js"></script><script src="lab.js"></script><script src="project.js?v=c73145d515"></script><script src="insights.js"></script><script src="visuals.js"></script><script src="study/records.js"></script><script src="studio.js"></script><script src="sweep.js"></script><script src="tour.js"></script><script src="spectra.js"></script><script src="audit.js"></script><script src="natural-masks.js"></script><script src="interventions.js"></script><script src="explain.js"></script>
+<script src="scores.js"></script><script src="gains.js"></script>
+<script src="navigation.js?v=299d015a06"></script></body></html>

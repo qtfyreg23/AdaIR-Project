@@ -220,21 +220,12 @@ $('copy').onclick=async()=>{
  }
  setTimeout(()=>$('copy').textContent='Copy BibTeX',1800)
 };
-function menu(open){$('nav').classList.toggle('open',open);$('menu').setAttribute('aria-expanded',open)}
-$('menu').onclick=()=>menu(!$('nav').classList.contains('open'));
-$('nav').onclick=()=>menu(false);
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'){menu(false);if(screenBox.classList.contains('large'))expand()}
+ if(e.key==='Escape'&&screenBox.classList.contains('large'))expand();
  if(screenBox.classList.contains('large')&&e.target!==wipe){
  if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click();
  }
 });
-const links=[...document.querySelectorAll('nav a')];
-function navigate(){
- const activeLink=innerHeight+scrollY>=document.documentElement.scrollHeight-2?links.at(-1):links.filter(l=>document.querySelector(l.hash).getBoundingClientRect().top<=140).pop();
- links.forEach(l=>l.classList.toggle('active',l===activeLink));
-}
-window.addEventListener('scroll',navigate,{passive:true});navigate();
 const examplesBSD=cases.filter(d=>d.task==='denoise_25'&&d.sigma===25);
 options($('noisyScene'),examplesBSD.map(d=>[d.id,sceneTitle(d.id)]));
 function noisePreview(){

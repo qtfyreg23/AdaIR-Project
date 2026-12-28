@@ -1,13 +1,4 @@
 /* Figure 1, offline equations and the adaptive-mask study. */
-@media(min-width:1201px){
- header nav{gap:clamp(12px,calc(4vw - 36px),21px);flex-wrap:nowrap;white-space:nowrap}
- #nav a[href="#filmTour"]{display:none}
-}
-@media(min-width:1201px) and (max-width:1320px){
- header .wrap{width:96%}
- header nav a{font-size:13px}
-}
-header nav.open{max-height:calc(100dvh - 65px);overflow-y:auto}
 #demo .chapter{display:block;text-align:center;color:var(--sky);margin-bottom:8px}
 #gains .chapter{display:block;margin-bottom:8px}
 #results{padding-bottom:36px}
