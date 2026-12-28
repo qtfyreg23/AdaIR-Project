@@ -80,7 +80,7 @@ h2{font-size:clamp(36px,3.6vw,54px)}
 #fft .buttons button{color:#f3fbff}#fft .buttons button:hover{color:var(--sky)}
 #tests tr:hover{background:var(--lite)}#tests td{cursor:pointer}
 #limits .triplet figure img{aspect-ratio:4/3}
-#citation{padding:60px 0}#citation p{color:#b7c8d9}#citation pre{padding:22px;border:1px solid #304059;border-radius:10px;background:#101e30;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;color:#c6eedf;font:14px/1.65 Consolas,monospace}
+#citation{padding:60px 0;border-top:0}#citation .chapter{color:var(--mint)}#citation p{color:#b7c8d9}#citation pre{padding:22px;border:1px solid #304059;border-radius:10px;background:#101e30;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;color:#c6eedf;font:14px/1.65 Consolas,monospace}
 #copy{color:var(--ink)}#citation details{border-color:#314459}
 button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #479bfe;outline-offset:3px}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
