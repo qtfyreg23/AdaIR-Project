@@ -22,7 +22,7 @@ const base = process.env.SITE || 'http://127.0.0.1:8100/';
       for (let i=0;i<n;i++) await buttons.nth(i).click();
       await buttons.first().click();
     }
-    assert.equal(await page.locator('#archOverview[open] img[src="architecture.svg"]').count(),1);
+    assert.equal(await page.locator('#archOverview[open] a[href="assets/architecture-schematic.png"] img[src="assets/architecture-schematic.png"]').count(),1);
     assert.equal(await page.locator('#archOverview .archQuick a').count(),4);
     await page.locator('#archOverview img').scrollIntoViewIfNeeded();
     await page.locator('#archOverview img').evaluate(img => img.decode());
