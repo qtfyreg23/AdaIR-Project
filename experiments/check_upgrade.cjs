@@ -23,7 +23,7 @@ const base = process.env.SITE || 'http://127.0.0.1:8100/';
       await buttons.first().click();
     }
     assert.equal(await page.locator('#archOverview[open] a[href="assets/architecture-schematic.png"] img[src="assets/architecture-schematic.png"]').count(),1);
-    assert.equal(await page.locator('#archOverview .archQuick a').count(),4);
+    assert.deepEqual(await page.locator('#archOverview .archQuick a').evaluateAll(links => links.map(a => a.hash)), ['#equations', '#forensicDash']);
     await page.locator('#archOverview img').scrollIntoViewIfNeeded();
     await page.locator('#archOverview img').evaluate(img => img.decode());
     for (const lang of ['en','zh-CN']) {
