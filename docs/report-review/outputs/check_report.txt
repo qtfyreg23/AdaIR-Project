@@ -1,0 +1,13 @@
+Rows verified: {'evaluation': 5, 'per-image': 1794, 'summary': 15, 'conditions': 1008, 'study/pairs': 24, 'natural-masks': 5382, 'interventions': 8970, 'mask-audit': 24, 'masks': 3042, 'spectra': 800, 'resolution': 54, 'attention': 12}
+Exports: Counter({'False': 964, 'True': 44})
+Drops PSNR, SSIM, either, both: Counter({(False, False): 1769, (True, True): 17, (True, False): 5, (False, True): 3})
+Devices Counter({'cuda': 8970})
+Natural openings Counter({'3': 1236})
+enhance n, either drop, PSNR oracle gain, cross-run mean/max abs, bypass mean/wins: 15 0 0 0.0004026358928855463 0.004650550240484108 -0.12792709137313713 4
+denoise_25 n, either drop, PSNR oracle gain, cross-run mean/max abs, bypass mean/wins: 68 0 0 6.016920206901066e-05 0.0013742320292635668 -0.008224277747033812 7
+derain n, either drop, PSNR oracle gain, cross-run mean/max abs, bypass mean/wins: 100 1 0.009040765763686523 0.00041757851355821884 0.059442450103489364 -0.2692470717750897 25
+dehaze n, either drop, PSNR oracle gain, cross-run mean/max abs, bypass mean/wins: 500 14 0.0734419990516987 0.0035615871245669056 0.26796536581752406 0.487185607096097 393
+SOTS subset n, improved, mean, median, still below input: 14 14 0.5040780289417504 0.516937194554103 11
+SOTS closed mean 0.002427119123897107
+deblur n, either drop, PSNR oracle gain, cross-run mean/max abs, bypass mean/wins: 1111 10 0.005374678790564044 1.5978634773253714e-05 0.005176731349578745 -0.07976537363648994 442
+GoPro median/mean ms, >5 s: 910.713650053367 9929.99663483089 357
