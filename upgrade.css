@@ -1,0 +1,414 @@
+/* High-spec visual & interactive upgrades harmonized with AdaIR design system */
+
+/* 1. Hero 30-second Reviewer TL;DR pill bar (CAT4D / Distill inspired) */
+.reviewerGuide{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+  max-width:100%;
+  margin:22px auto 0;
+  text-align:left;
+}
+.reviewerGuide a{
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  padding:11px 14px;
+  border-radius:11px;
+  background:#0d1f33cc;
+  border:1px solid #2b4761;
+  color:#dce8f3;
+  transition:border-color .18s,background .18s,transform .18s;
+}
+.reviewerGuide a:hover,.reviewerGuide a:focus-visible{
+  text-decoration:none;
+  border-color:var(--sky);
+  background:#122b44;
+  transform:translateY(-2px);
+}
+.reviewerGuide strong{
+  font:700 16px/1.2 Inter,"Segoe UI",Arial,sans-serif;
+  color:#8ff5df;
+  font-variant-numeric:tabular-nums;
+}
+.reviewerGuide span{
+  font-size:12px;
+  line-height:1.35;
+  color:#b6cadc;
+}
+.reviewerGuide em{
+  font-style:normal;
+  font:600 10px/1.2 Consolas,monospace;
+  letter-spacing:.9px;
+  text-transform:uppercase;
+  color:#79a7c7;
+}
+
+/* 2. Overview 5-KPI strip & balanced 4-card findings grid */
+#overview .numbers{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:12px;
+}
+#overview .stories{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:16px;
+}
+.storyBadge{
+  height:142px;
+  border-radius:10px;
+  background:radial-gradient(circle at 20% 20%,#16445a 0%,#08192a 75%);
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding:14px 16px 12px;
+  color:#eff9ff;
+  border:1px solid #254a64;
+  margin-bottom:10px;
+  box-sizing:border-box;
+}
+.storyBadge b{
+  font:700 25px/1.05 Inter,"Segoe UI",Arial,sans-serif;
+  color:#8ff5df;
+  letter-spacing:-.03em;
+}
+.storyBadge i{
+  display:block;
+  width:100%;
+  font-style:normal;
+  font-size:11.5px;
+  line-height:1.3;
+  color:#bfd7e8;
+}
+.storyMiniBars{
+  display:flex;
+  gap:6px;
+  align-items:flex-end;
+  height:32px;
+  margin-top:4px;
+}
+#overview .stories img{
+  height:142px;
+  width:100%;
+  object-fit:cover;
+}
+.storyMiniBars{
+  display:flex;
+  gap:6px;
+  align-items:flex-end;
+  height:36px;
+  margin-top:12px;
+}
+.storyMiniBars span{
+  flex:1;
+  border-radius:3px 3px 0 0;
+  background:#3b617b;
+}
+.storyMiniBars span.neg{background:#d96236}
+.storyMiniBars span.pos{background:#7cf0d5}
+
+/* 3. Always-visible Architecture card in Method */
+.arch{
+  background:#f8fbfc;
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:18px 22px 20px !important;
+  margin-top:26px !important;
+}
+.arch summary{
+  font:700 18px/1.3 Inter,"Segoe UI",Arial,sans-serif;
+  color:var(--ink);
+  cursor:pointer;
+}
+.archHeadNote{
+  font-size:14px;
+  color:#486073;
+  margin:8px 0 14px;
+}
+.arch .diagram{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:12px;
+}
+.archQuick{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:12px;
+  align-items:center;
+}
+.archQuick a{
+  font-size:13px;
+  font-weight:600;
+  padding:6px 12px;
+  border-radius:8px;
+  background:#e9f4f3;
+  color:var(--green);
+}
+.archQuick a:hover{
+  background:#d2ece9;
+  text-decoration:none;
+}
+
+/* 4. Results SOTA Context Card (Table 5 published baselines) */
+#sotaContext{
+  margin-top:28px;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:15px;
+  padding:20px 22px 16px;
+}
+#sotaContext .sotaHead{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:12px;
+}
+#sotaContext h4{
+  margin:4px 0 0;
+  font-size:21px;
+  font-weight:700;
+  letter-spacing:-.02em;
+}
+#sotaContext small{color:var(--green)}
+.sotaBars{
+  display:grid;
+  gap:9px;
+  margin:14px 0 10px;
+}
+.sotaRow{
+  display:grid;
+  grid-template-columns:168px minmax(0,1fr) 118px;
+  gap:14px;
+  align-items:center;
+  font-size:14px;
+  font-variant-numeric:tabular-nums;
+}
+.sotaRow.isAdair{font-weight:700;color:var(--ink)}
+.sotaTrack{
+  height:14px;
+  background:#edf2f7;
+  border-radius:7px;
+  overflow:hidden;
+  position:relative;
+}
+.sotaFill{
+  height:100%;
+  border-radius:7px;
+  background:#94aec2;
+  transition:width .28s ease;
+}
+.sotaRow.isBackbone .sotaFill{background:#5c85a6}
+.sotaRow.isAdair .sotaFill{background:linear-gradient(90deg,#006e69,#19b39d)}
+.sotaRow.isOurs .sotaFill{background:linear-gradient(90deg,#0f2942,#2563eb)}
+.sotaVal{text-align:right;white-space:nowrap}
+.sotaDelta{
+  display:inline-block;
+  margin-left:6px;
+  font-size:12px;
+  color:var(--green);
+  font-weight:700;
+}
+.sotaBadgeLine{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:8px;
+  font-size:13px;
+  color:#41596b;
+}
+.sotaBadgeLine strong{color:var(--green)}
+
+/* 5. Crown Jewel: Visible Interactive Forensic Dashboard inside #emptyMask */
+#forensicDash{
+  margin:28px 0 24px;
+}
+.dashGrid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:18px;
+}
+.dashCard{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:15px;
+  padding:18px 20px 14px;
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+}
+.dashCard small{color:var(--green)}
+.dashCard h3{
+  margin:4px 0 6px;
+  font-size:19px;
+  letter-spacing:-.02em;
+  line-height:1.25;
+}
+.dashCard .dashSub{
+  margin:0 0 10px;
+  font-size:13.5px;
+  color:#496174;
+  line-height:1.45;
+}
+.dashPlot{
+  position:relative;
+  flex:1;
+}
+.dashPlot svg{
+  display:block;
+  width:100%;
+  height:auto;
+  font:11.5px Inter,"Segoe UI",Arial,sans-serif;
+  fill:#506678;
+}
+.dashPlot circle.dot{
+  cursor:pointer;
+  transition:r .14s;
+}
+.dashPlot circle.dot:hover,.dashPlot circle.dot:focus{
+  stroke:#071220;
+  stroke-width:2.2;
+}
+.dashPills{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin:0 0 10px;
+}
+.dashPills button{
+  font-size:12px;
+  padding:4px 9px;
+  border-radius:7px;
+  border:1px solid #cad8e2;
+  background:#f7fafc;
+  color:#2b465c;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+}
+.dashPills button[aria-pressed="true"]{
+  background:#0f2942;
+  border-color:#0f2942;
+  color:#fff;
+}
+.dashPills i{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  display:inline-block;
+}
+.causalLinkStrip{
+  margin-top:16px;
+  padding:18px 22px;
+  border-radius:14px;
+  background:linear-gradient(120deg,#081929 0%,#0f2c42 100%);
+  color:#eaf4fc;
+  border:1px solid #21455f;
+}
+.causalLinkStrip small{color:var(--sky)}
+.causalLinkStrip h4{
+  margin:4px 0 12px;
+  font-size:18px;
+  letter-spacing:-.015em;
+  color:#fff;
+}
+.causalStats{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+}
+.causalStats>div{
+  background:#ffffff0d;
+  border:1px solid #ffffff1c;
+  border-radius:10px;
+  padding:12px 14px;
+}
+.causalStats strong{
+  display:block;
+  font:700 22px/1.15 Inter,"Segoe UI",Arial,sans-serif;
+  color:#8ff5df;
+  font-variant-numeric:tabular-nums;
+  margin-bottom:4px;
+}
+.causalStats span{
+  font-size:13px;
+  line-height:1.45;
+  color:#c4d8e8;
+}
+
+/* 5b. Embedded publication-grade mechanistic schematic card */
+.aiSchematicCard{
+  margin:24px 0 22px;
+  padding:20px 22px 16px;
+  border-radius:15px;
+  background:#fff;
+  border:1px solid var(--line);
+}
+.aiSchematicCard .schematicHead{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:14px;
+}
+.aiSchematicCard small{color:var(--green)}
+.aiSchematicCard h3,.aiSchematicCard h4{margin:4px 0 0;font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.25}
+.aiSchematicCard .schematicLink{
+  font-size:13px;
+  font-weight:600;
+  padding:6px 12px;
+  border-radius:8px;
+  background:#e9f4f3;
+  color:var(--green);
+  white-space:nowrap;
+}
+.aiSchematicCard .schematicLink:hover{background:#d2ece9;text-decoration:none}
+.aiSchematicCard .schematicImgWrap{
+  border-radius:10px;
+  border:1px solid #e3eaef;
+  background:#fff;
+  padding:10px;
+  overflow:hidden;
+}
+.aiSchematicCard .schematicImgWrap img{
+  display:block;
+  width:100%;
+  height:auto !important;
+  aspect-ratio:auto !important;
+  background:#fff !important;
+  object-fit:initial !important;
+  border:0 !important;
+  border-radius:6px;
+}
+.aiSchematicCard figcaption{
+  margin-top:10px;
+  font-size:13px;
+  font-weight:400;
+  line-height:1.55;
+  color:#486073;
+}
+
+/* Responsive breakpoints */
+@media(max-width:960px){
+  .reviewerGuide{grid-template-columns:repeat(2,minmax(0,1fr));max-width:624px}
+  #overview .numbers{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #overview .stories{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dashGrid{grid-template-columns:1fr}
+  .causalStats{grid-template-columns:1fr}
+}
+@media(max-width:680px){
+  .reviewerGuide{grid-template-columns:1fr 1fr;max-width:380px;gap:8px}
+  .reviewerGuide a{padding:9px 10px}
+  .reviewerGuide strong{font-size:14px}
+  #overview .numbers{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #overview .stories{grid-template-columns:1fr}
+  .sotaRow{grid-template-columns:118px minmax(0,1fr) 86px;gap:8px;font-size:12.5px}
+  .dashCard{padding:14px}
+  .causalLinkStrip{padding:14px 16px}
+}

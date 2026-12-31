@@ -16,6 +16,7 @@ This is an independent course reproduction of **Cui et al., ICLR 2025**. We used
 - [Compare matched scenes](https://qtfyreg23.github.io/AdaIR-Project/#paired) — inspect rain and noise on 24 identical clean targets, with synchronized dividers and residual spectra.
 - [Stress-test the model](https://qtfyreg23.github.io/AdaIR-Project/#tests) — compare seven noise levels and mixed degradations.
 - [Find out when the mask opens](https://qtfyreg23.github.io/AdaIR-Project/#emptyMask) — try the radius calculator, the gradient audit, the weight statistics and inference-only interventions.
+- [Launch the 4-view Interactive Studio](https://qtfyreg23.github.io/AdaIR-Project/explore/index.html) — pixel-level ΔMAE gain maps, 10-round A/B blind tests, on-device local FFT and 3/5/6-minute classroom presentation decks.
 - [Explore the frequency lab](https://qtfyreg23.github.io/AdaIR-Project/#lab) — inspect the learned masks or try a separate [browser FFT](https://qtfyreg23.github.io/AdaIR-Project/#fft). The sliders change a grayscale signal experiment. Model predictions are precomputed.
 
 ## Results
@@ -74,6 +75,8 @@ python -m http.server 8000 --bind 127.0.0.1
 | Files | Purpose |
 | --- | --- |
 | [index.html](index.html), [site.css](site.css), [project.js](project.js) | Page layout, viewer, metrics and navigation |
+| [upgrade.css](upgrade.css), [upgrade.js](upgrade.js), [adair.vtt](adair.vtt) | Reviewer TL;DR bar, Table 5 SOTA context, interactive 24-tensor/8,970-run forensic charts and film captions |
+| [explore/](explore/) | Four-view Interactive Studio (Gain map, Blind test, Local FFT, Present) and bilingual toggle |
 | [gains.js](gains.js), [gains.css](gains.css), [scores.js](scores.js) | Per-image histograms, image inspector and offline scores from [per-image.csv](per-image.csv) |
 | [insights.js](insights.js), [studio.js](studio.js), [visuals.js](visuals.js) | Paper comparisons, recorded animation, shared scenes and canvas effects |
 | [fft.js](fft.js), [lab.js](lab.js), [tour.js](tour.js) | Fourier transform, trace viewer, resolution plot and film chapters |

@@ -651,7 +651,9 @@ el('save').onclick = () => {
 let chapter = 0,
   timer;
 function slides() {
-  return el('route').value === '3' ? [0, 10, 20] : [0, 5, 10, 15, 20];
+  if (el('route').value === '3') return [0, 10, 20];
+  if (el('route').value === '6') return [0, 5, 10, 15, 20, 'forensics'];
+  return [0, 5, 10, 15, 20];
 }
 function splitAt(value) {
   el('split').value = value;
@@ -670,8 +672,31 @@ el('sweep').onclick = () => {
 function present() {
   const order = slides();
   chapter = Math.min(chapter, order.length - 1);
-  el('jump').replaceChildren(...order.map((idx, i) => new Option(taskName(SAMPLES[idx]), i)));
+  el('jump').replaceChildren(...order.map((idx, i) => new Option(idx === 'forensics' ? t('Mechanistic Forensics', '机理取证 · 8,970 次干预') : taskName(SAMPLES[idx]), i)));
   el('jump').value = chapter;
+  if (order[chapter] === 'forensics') {
+    const s = SAMPLES[15];
+    el('heading').textContent = t('Empty-Mask Forensics & 8,970 CUDA Interventions', '空掩码取证与 8,970 次 CUDA 因果干预');
+    el('inspectSlide').onclick = () => { location.href = '../index.html#forensicDash'; };
+    const score = (label, value) => {
+      const node = document.createElement('div'), number = document.createElement('strong');
+      number.textContent = value; node.append(label, number); return node;
+    };
+    el('slideStats').replaceChildren(
+      score(t('Natural mask openings (1/2/3)', '三层自然开启 (1/2/3)'), '0 / 0 / 1,236'),
+      score(t('Mask closure ΔPSNR', '强关掩码 ΔPSNR'), '±0.01 dB'),
+      score(t('Bypass AFLB on SOTS', '跳过 AFLB 去雾收益'), '+0.487 dB (14/14 fails ↑)')
+    );
+    el('page').textContent = chapter + 1 + ' / ' + order.length;
+    el('before').src = asset(s, 'input');
+    el('after').src = asset(s, 'restored');
+    el('note').textContent = t(
+      'Double floor division zeroes all training masks on 128×128 crops (grad=None on 24,360 params). Bypassing AFLB lifts 393/500 SOTS images including all 14 failure cases.',
+      '默认 128×128 训练裁剪下双层整除使掩码恒为空（24,360 参数梯度缺失）；推理期跳过整块 AFLB 使 SOTS 393/500 张变好，14/14 失败图 PSNR 全部上升。'
+    );
+    el('play').textContent = timer ? t('Pause', '暂停') : t('Play', '自动播放');
+    return;
+  }
   const s = SAMPLES[order[chapter]];
   el('heading').textContent = taskName(s) + ' · ' + s.id;
   el('inspectSlide').onclick = () => inspectSample(s);
