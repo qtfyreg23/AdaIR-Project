@@ -345,3 +345,11 @@ h1 { font-size: clamp(27px, 3.3vw, 44px); letter-spacing: -.035em; margin: 8px 0
 #reviewPicks h2 { grid-column: 1/-1; margin-bottom: 4px; }
 #reviewPicks button { text-align: left; font-size: 14px; overflow-wrap: anywhere; }
 #reviewPicks strong { display: block; color: #88eed9; margin-top: 5px; }
+
+#effects:not([hidden]) ~ #slideStats {display:block}
+#effects table {width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:right}
+#effects caption {text-align:left;color:#b4c9de;padding-bottom:10px}
+#effects :is(th,td) {text-align:right;padding:clamp(6px,1.2vh,14px) 6px;border-bottom:1px solid #30435a}
+#effects :is(th,td):first-child {text-align:left}
+#effects .sots {color:#91f0de;background:#113544;font-weight:600}
+@media(max-width:480px){#effects table{font-size:13px}}

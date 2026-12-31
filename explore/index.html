@@ -4,7 +4,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>AdaIR · Interactive studio</title>
   <link rel="icon" href="../mark.svg" />
-  <link rel="stylesheet" href="style.css?v=761997cc1b" />
+  <link rel="stylesheet" href="style.css?v=f3a3979945" />
   <header>
     <a href="../index.html"><img src="../mark.svg" width="32" alt="" /> AdaIR ↖</a>
     <nav>
@@ -140,6 +140,7 @@
         <select id="route" aria-label="Duration / 时长">
           <option value="3" data-zh="3 分钟">3 minutes</option>
           <option value="5" data-zh="5 分钟">5 minutes</option>
+          <option value="6" data-zh="6 分钟（含干预对照）">6 min (+ interventions)</option>
         </select>
         <button id="play" data-zh="自动播放">Play</button>
         <button id="full" data-zh="全屏">Full screen</button>
@@ -148,6 +149,7 @@
         <select id="jump" aria-label="Chapter / 章节"></select>
       </div>
       <h1 id="heading"></h1>
+      <div id="effects" hidden></div>
       <div id="wipe">
         <img alt="AdaIR" id="after" /><img alt="Input / 输入" id="before" />
         <span id="divider"></span>
@@ -157,13 +159,14 @@
       <div class="row" id="slideTools">
         <button id="sweep" data-zh="自动对比">Auto sweep</button>
         <span data-zh="拖动图片分割线查看差异">Drag across the image to compare</span>
-        <button id="inspectSlide" data-zh="查看这张图的增益图 ↗">Inspect gain map ↗</button>
+        <button id="inspectSlide">Inspect gain map ↗</button>
       </div>
       <div id="slideStats"></div>
       <p id="note"></p>
     </section>
   </main>
   <script src="../samples.js"></script>
+  <script src="../interventions.js"></script>
   <script src="../fft.js"></script>
-  <script src="studio.js?v=8e72a3b4f8"></script>
+  <script src="studio.js?v=b34272357f"></script>
 </html>
