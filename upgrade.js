@@ -50,14 +50,14 @@
         return b;
       }));
       const vals = BASELINES.map(b => b[metric]);
-      const hi = Math.max(...vals), lo = Math.max(0, Math.min(...vals) - 4);
+      const hi = Math.max(...vals);
       const idr = BASELINES.find(b => b.name.startsWith('IDR'))[metric];
       const rest = BASELINES.find(b => b.name.startsWith('Restormer'))[metric];
       const adair = BASELINES[0][metric];
       const bars = byId('sotaBars');
       bars.replaceChildren(...BASELINES.map(b => {
         const v = b[metric];
-        const pct = Math.max(6, ((v - lo) / (hi - lo || 1)) * 100);
+        const pct = 100 * v / hi;
         const row = document.createElement('div');
         row.className = 'sotaRow ' + b.cls;
         const name = document.createElement('span');
@@ -77,8 +77,8 @@
       const gainIdr = adair - idr;
       const gainRest = adair - rest;
       byId('sotaSummary').innerHTML = t(
-        `<span>AdaIR vs. Restormer backbone: <strong>${signed(gainRest, 2)} dB</strong></span><span>AdaIR vs. previous SOTA (IDR): <strong>${signed(gainIdr, 2)} dB</strong></span><span>Source: Cui et al., ICLR 2025, Table 5 (p. 12) + our 1,794-pair verification.</span>`,
-        `<span>AdaIR 对比 Restormer 主干：<strong>${signed(gainRest, 2)} dB</strong></span><span>对比前代 SOTA（IDR）：<strong>${signed(gainIdr, 2)} dB</strong></span><span>数据出处：Cui et al., ICLR 2025 Table 5（第 12 页）与本组 1,794 对全量实测。</span>`
+        `<span>AdaIR vs. Restormer backbone: <strong>${signed(gainRest, 2)} dB</strong></span><span>AdaIR vs. IDR: <strong>${signed(gainIdr, 2)} dB</strong></span><span>Source: Cui et al., ICLR 2025, Table 5 (p. 12) + our 1,794-pair verification.</span>`,
+        `<span>AdaIR 对比 Restormer 主干：<strong>${signed(gainRest, 2)} dB</strong></span><span>对比IDR：<strong>${signed(gainIdr, 2)} dB</strong></span><span>数据出处：Cui et al., ICLR 2025 Table 5（第 12 页）与本组 1,794 对全量实测。</span>`
       );
     }
     updaters.push(renderSota);
@@ -94,9 +94,9 @@
     const GROUPS = [
       { id: 'all', en: 'All 24 tensors', zh: '全部 24 张量', color: '#0f2942' },
       { id: 'mask generator', en: 'Mask predictor (grad=None)', zh: '掩码预测层 (grad=None)', color: '#dc2626' },
-      { id: 'never called', en: 'Unused layers (grad=None)', zh: '未调用死层 (grad=None)', color: '#d97706' },
+      { id: 'never called', en: 'Unused layers (grad=None)', zh: '未调用层 (grad=None)', color: '#d97706' },
       { id: 'low-branch query', en: 'Low query (grad=0, 0.41×)', zh: '低频查询层 (grad=0, 0.41×)', color: '#7c3aed' },
-      { id: 'trained control', en: 'Trained control (grad≠0)', zh: '正常训练对照层 (grad≠0)', color: '#008168' },
+      { id: 'trained control', en: 'Control (grad≠0)', zh: '对照层 (grad≠0)', color: '#008168' },
     ];
     const GCOLOR = Object.fromEntries(GROUPS.map(g => [g.id, g.color]));
     const GLABEL = Object.fromEntries(GROUPS.map(g => [g.id, [g.en, g.zh]]));
@@ -122,24 +122,24 @@
       const sx = v => m.l + ((v - x0) / (x1 - x0)) * (W - m.l - m.r);
       const sy = v => m.t + ((y1 - v) / (y1 - y0)) * (H - m.t - m.b);
 
-      let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('24-tensor weight forensics scatter', '24 张量权重分布取证散点图')}">`;
+      let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('24-tensor weight forensics scatter', '24 个权重张量的分布')}">`;
       // Grid lines
       s += '<g stroke="#e3eaef" stroke-width="1">';
       for (const yv of [0.5, 1.0, 1.5, 2.0]) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${sy(yv).toFixed(1)}" y2="${sy(yv).toFixed(1)}"/>`;
       for (const xv of [0.4, 0.6, 0.8, 1.0]) s += `<line x1="${sx(xv).toFixed(1)}" x2="${sx(xv).toFixed(1)}" y1="${m.t}" y2="${H - m.b}"/>`;
       s += '</g>';
 
-      // Untouched uniform init reference crosshairs at (1.0, 1.0)
+      // Uniform init reference crosshairs at (1.0, 1.0)
       s += `<line x1="${sx(1.0).toFixed(1)}" x2="${sx(1.0).toFixed(1)}" y1="${m.t}" y2="${H - m.b}" stroke="#94a3b8" stroke-dasharray="4 3" stroke-width="1.2"/>`;
       s += `<line x1="${m.l}" x2="${W - m.r}" y1="${sy(1.0).toFixed(1)}" y2="${sy(1.0).toFixed(1)}" stroke="#94a3b8" stroke-dasharray="4 3" stroke-width="1.2"/>`;
 
       // Highlight callout zones
       s += `<rect x="${sx(0.92).toFixed(1)}" y="${sy(1.08).toFixed(1)}" width="${(sx(1.04) - sx(0.92)).toFixed(1)}" height="${(sy(0.92) - sy(1.08)).toFixed(1)}" rx="6" fill="#dc262614" stroke="#dc2626" stroke-dasharray="3 2" stroke-width="1"/>`;
-      s += `<text x="${sx(0.91).toFixed(1)}" y="${sy(0.76).toFixed(1)}" text-anchor="end" fill="#991b1b" font-weight="700" font-size="11">${t('Init zone U(−b, b)', '初始化区间 U(−b, b)')}</text>`;
-      s += `<text x="${sx(0.91).toFixed(1)}" y="${sy(0.63).toFixed(1)}" text-anchor="end" fill="#64748b" font-size="10.2">${t('Mask predictor overlaps unused layers', '掩码层与未调用死层重合')}</text>`;
+      s += `<text x="${sx(0.91).toFixed(1)}" y="${sy(0.76).toFixed(1)}" text-anchor="end" fill="#991b1b" font-weight="700" font-size="11">${t('Reference U(−b, b)', '初始化参考 U(−b, b)')}</text>`;
+      s += `<text x="${sx(0.91).toFixed(1)}" y="${sy(0.63).toFixed(1)}" text-anchor="end" fill="#64748b" font-size="10.2">${t('Mask predictor overlaps unused layers', '掩码层与未调用层重合')}</text>`;
 
       s += `<rect x="${sx(0.38).toFixed(1)}" y="${sy(0.49).toFixed(1)}" width="${(sx(0.45) - sx(0.38)).toFixed(1)}" height="${(sy(0.35) - sy(0.49)).toFixed(1)}" rx="5" fill="#7c3aed14" stroke="#7c3aed" stroke-dasharray="3 2" stroke-width="1"/>`;
-      s += `<text x="${sx(0.465).toFixed(1)}" y="${sy(0.40).toFixed(1)}" fill="#5b21b6" font-weight="700" font-size="10.5">${t('0.41× pure weight decay (grad = 0)', '0.41× 纯权重衰减（梯度全零）')}</text>`;
+      s += `<text x="${sx(0.465).toFixed(1)}" y="${sy(0.40).toFixed(1)}" fill="#5b21b6" font-weight="700" font-size="10.5">${t('≈0.41× init std (grad = 0)', '约为初始标准差的 0.41 倍（零梯度）')}</text>`;
 
       // Axis ticks
       for (const yv of [0.5, 1.0, 1.5, 2.0]) s += `<text x="${m.l - 7}" y="${(sy(yv) + 4).toFixed(1)}" text-anchor="end">${yv.toFixed(1)}</text>`;
@@ -172,9 +172,9 @@
           const rows = [
             [t('Group', '分组'), t(gen, gzh)],
             [t('Params', '参数量'), int(r.values)],
-            [t('Gradient', '梯度状态'), r.probe_gradient],
+            [t('Gradient', '梯度状态'), t(r.probe_gradient, {missing:'无梯度',zero:'零梯度',nonzero:'非零梯度'}[r.probe_gradient])],
             ['max |w| / b', num(r.max_over_bound, 3)],
-            ['std / init', num(r.std_over_init, 3)],
+            [t('std / init', '标准差比值'), num(r.std_over_init, 3)],
           ].map(([k, v]) => {
             const d = document.createElement('div');
             const dot = document.createElement('span');
@@ -196,6 +196,7 @@
         };
         c.addEventListener('pointerenter', show);
         c.addEventListener('focus', show);
+        c.addEventListener('click', show);
         c.addEventListener('pointerleave', () => { tip.hidden = true; });
         c.addEventListener('blur', () => { tip.hidden = true; });
       }
@@ -213,10 +214,10 @@
       ['deblur', 'GoPro (Deblur)', 'GoPro（去模糊）'],
     ];
     const MODES = [
-      ['bypass', 'bypass (skip AFLB)', 'bypass（跳过整块 AFLB）'],
-      ['closed', 'closed (mask = 0)', 'closed（强关掩码）'],
-      ['open-1', 'open-1 (2×2)', 'open-1（强制 2×2）'],
-      ['open-5', 'open-5 (10×10)', 'open-5（强制 10×10）'],
+      ['bypass', 'bypass (η ⊙ X)', '旁路（η ⊙ X）'],
+      ['closed', 'closed (mask = 0)', '关闭掩码'],
+      ['open-1', 'open-1 (2×2)', '强制 2×2'],
+      ['open-5', 'open-5 (10×10)', '强制 10×10'],
     ];
     let ivMode = 'bypass';
 
@@ -232,8 +233,7 @@
 
       const rows = TASK_ORDER.map(([task, en, zh]) => {
         const rec = INTERVENTIONS.summary.find(r => r.task === task && r.variant === ivMode);
-        const closedRec = INTERVENTIONS.summary.find(r => r.task === task && r.variant === 'closed');
-        return { task, en, zh, rec, closedRec };
+        return { task, en, zh, rec };
       });
 
       const W = 520, H = 290, m = { l: 124, r: 66, t: 20, b: 42 };
@@ -244,7 +244,7 @@
       const rowH = (H - m.t - m.b) / rows.length;
 
       const ticks = ivMode === 'bypass' ? [-0.3, -0.2, -0.1, 0, 0.1, 0.2, 0.3, 0.4, 0.5] : [-0.02, -0.01, 0, 0.01, 0.02];
-      let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('8,970-run CUDA causal intervention delta PSNR', '8,970 次 CUDA 因果干预 PSNR 变化图')}">`;
+      let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('8,970-run CUDA intervention delta PSNR', '8,970 次 CUDA 推理干预 PSNR 变化图')}">`;
       s += '<g stroke="#e3eaef" stroke-width="1">';
       for (const tk of ticks) s += `<line x1="${sx(tk).toFixed(1)}" x2="${sx(tk).toFixed(1)}" y1="${m.t}" y2="${H - m.b}"/>`;
       s += '</g>';
@@ -260,7 +260,7 @@
         const v = item.rec.delta_db;
         const barH = 22;
         const bx = v >= 0 ? zeroX : sx(v);
-        const bw = Math.max(2, Math.abs(sx(v) - zeroX));
+        const bw = Math.abs(sx(v) - zeroX);
         const col = v > 0.05 ? '#008577' : v < -0.05 ? '#cc4b28' : v >= 0 ? '#2b8a9c' : '#8b6d5c';
         s += `<text x="${m.l - 10}" y="${(yMid + 4).toFixed(1)}" text-anchor="end" fill="#11233b" font-weight="600">${t(item.en, item.zh)}</text>`;
         s += `<rect data-i="${i}" x="${bx.toFixed(1)}" y="${(yMid - barH / 2).toFixed(1)}" width="${bw.toFixed(1)}" height="${barH}" rx="4" fill="${col}" style="cursor:pointer" tabindex="0"/>`;
@@ -284,12 +284,12 @@
         const show = e => {
           const item = rows[+hit.dataset.i], r = item.rec;
           const head = document.createElement('p');
-          head.innerHTML = `<strong>${t(item.en, item.zh)} · ${ivMode}</strong>`;
+          head.innerHTML = `<strong>${t(item.en, item.zh)} · ${t(...MODES.find(m => m[0] === ivMode).slice(1))}</strong>`;
           const lines = [
             [t('Mean ΔPSNR', '均值 ΔPSNR'), signed(r.delta_db, 4) + ' dB'],
             [t('Mean ΔSSIM', '均值 ΔSSIM'), signed(r.delta_ssim, 6)],
             [t('Images ↑ / ↓', 'PSNR 升 / 降'), `${int(r.psnr_up)} / ${int(r.psnr_down)} (${int(r.n)})`],
-            [t('Changed pixels', '像素变化图数'), `${int(r.changed)} / ${int(r.n)}`],
+            [t('Images changed', '输出变化图数'), `${int(r.changed)} / ${int(r.n)}`],
           ].map(([k, v]) => {
             const d = document.createElement('div');
             const dot = document.createElement('span'); dot.className = 'key'; dot.style.background = r.delta_db >= 0 ? '#008577' : '#cc4b28';
@@ -306,6 +306,9 @@
           tip.style.transform = `translate(${Math.round(Math.max(4, Math.min(ivHost.clientWidth - tip.offsetWidth - 4, px + 12)))}px, ${Math.round(Math.max(4, Math.min(ivHost.clientHeight - tip.offsetHeight - 4, py - 20)))}px)`;
         };
         hit.addEventListener('pointermove', show);
+        hit.addEventListener('click', show);
+        hit.addEventListener('focus', show);
+        hit.addEventListener('blur', () => { tip.hidden = true; });
         hit.addEventListener('pointerleave', () => { tip.hidden = true; });
       }
     }
@@ -316,5 +319,8 @@
     updaters.forEach(fn => fn());
   }
   runAll();
+  window.addEventListener('resize', () => {
+    document.querySelectorAll('.dashPlot .tip').forEach(tip => { tip.hidden = true; });
+  });
   new MutationObserver(runAll).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 })();

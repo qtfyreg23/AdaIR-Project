@@ -7,16 +7,16 @@
 <link rel="canonical" href="https://qtfyreg23.github.io/AdaIR-Project/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="AdaIR — Adaptive All-in-One Image Restoration | ICLR 2025 Reproduction">
-<meta property="og:description" content="Independent 1,794-pair reproduction, 24-tensor weight forensics, 8,970 CUDA causal mask interventions, 60-second film and 4-view interactive studio.">
+<meta property="og:description" content="Independent 1,794-pair reproduction, 24-tensor weight forensics, 8,970 fixed-weight CUDA runs, 60-second film and 4-view interactive studio.">
 <meta property="og:image" content="https://qtfyreg23.github.io/AdaIR-Project/film-cover.jpg">
 <meta property="og:url" content="https://qtfyreg23.github.io/AdaIR-Project/">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="site.css?v=14b942d1b3">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="site.css?v=6de98f95fe">
 <link rel="stylesheet" href="insights.css"><link rel="stylesheet" href="studio.css?v=20a09512b0">
 <link rel="stylesheet" href="explain.css?v=b835436986">
 <link rel="stylesheet" href="gains.css">
 <link rel="stylesheet" href="navigation.css?v=8b94d444f5">
-<link rel="stylesheet" href="upgrade.css?v=20261229">
+<link rel="stylesheet" href="upgrade.css?v=98226d8d48">
 <style>.headerActions,#language{display:flex;align-items:center;white-space:nowrap}#language{appearance:none;gap:6px}</style></head><body id="top">
 <a class="skip" href="#demo">Skip to interactive results</a>
 <header><div class="wrap">
@@ -93,21 +93,21 @@
 <div class="row"><button id="auto">▶ Sweep</button><button id="fit">Full image</button><button id="truth">Reference</button></div><div class="row"><button id="less" aria-label="Zoom out">−</button><button id="zoom" title="Toggle 3× zoom">1.0×</button><button id="more" aria-label="Zoom in">+</button><button id="resetView">Reset</button></div></div>
 </div>
 <div class="film" id="film"></div>
-<div class="readouts"><div><small id="origin"></small><h3 id="subject"></h3></div><div id="quality" aria-live="polite"></div><button id="detailsToggle" aria-expanded="false" aria-controls="patches">Compare crops +</button></div>
+<div class="readouts"><div><small id="origin"></small><h3 id="subject"></h3></div><div id="quality" aria-live="polite"></div><button id="detailsToggle" aria-expanded="false" aria-controls="patches">Compare crops ＋</button></div>
 <div id="patches" hidden><p>Move across the large image to inspect the same 128 × 128 region in all three originals.</p><div class="crops"><figure><div></div><figcaption>Input</figcaption></figure><figure><div></div><figcaption>AdaIR-5D</figcaption></figure><figure><div></div><figcaption>Ground truth</figcaption></figure></div></div>
 <div class="under"><span>Drag the divider. Scroll or pinch to zoom, then drag to pan. Double-click to reset. Scores cover the full image.</span><button id="follow">Inspect this scene in the lab ↗</button></div>
 <div class="reviewerGuide" role="navigation" aria-label="30-second reviewer highlights">
-  <a href="#results"><em data-zh="01 · 全量复现">01 · Reproduction</em><strong>≤ 0.022 dB</strong><span data-zh="五大完整测试集 1,794 对核验">1,794 pairs vs. Table 5</span></a>
-  <a href="#forensicDash"><em data-zh="02 · 机理取证">02 · Forensics</em><strong>0 / 0 / 1,236</strong><span data-zh="双层整除致训练期恒空掩码">Training masks empty; grad = None</span></a>
-  <a href="#forensicDash"><em data-zh="03 · 因果干预">03 · 8,970 Runs</em><strong>+0.487 dB</strong><span data-zh="跳过 AFLB 反令去雾 393/500 提升">Bypass lifts SOTS (14/14 fails up)</span></a>
-  <a href="#sotaContext"><em data-zh="04 · 领域定位">04 · SOTA Context</em><strong>+5.29 dB</strong><span data-zh="Table 5 对比 IDR 与 Restormer">Over IDR on SOTS (Table 5)</span></a>
+  <a href="#results"><em data-zh="复现误差">Reproduction</em><strong data-zh="约 0.02 dB">≈ 0.02 dB</strong><span data-zh="五任务平均 PSNR 与论文的最大差距">Largest task mean PSNR gap vs. Table 5</span></a>
+  <a href="#emptyMask"><em data-zh="自然开启">Natural openings</em><strong>0 / 0 / 1,236</strong><span data-zh="1,794 对中各层掩码开启图数">Images per block across 1,794 pairs</span></a>
+  <a href="#forensicDash"><em data-zh="去雾旁路实验">SOTS bypass</em><strong>+0.487 dB</strong><span data-zh="相对原模型，393/500 张 PSNR 提高">393/500 beat the released model on PSNR</span></a>
+  <a href="#sotaContext"><em data-zh="论文表 5">Table 5</em><strong>+5.29 dB</strong><span data-zh="论文中 AdaIR 对比 IDR 的去雾 PSNR 增益">AdaIR vs. IDR on SOTS in the paper</span></a>
 </div>
 </div></div>
 <section id="filmTour"><div class="wrap">
 <div class="filmTitle"><small class="chapter" data-zh="02 / 项目视频 · 01:00">02 &nbsp; / &nbsp; Project film · 01:00</small><a href="adair.mp4" download>Download MP4 ↓</a></div>
 <h2>Five restorations in one minute</h2>
 <div class="cinema">
-<video id="reel" controls playsinline preload="none" poster="film-cover.jpg" aria-label="AdaIR results and experiments, silent with English text" aria-describedby="filmNote" src="adair.mp4"><track kind="captions" src="adair.vtt" srclang="en" label="English captions"><a href="adair.mp4">Open the video</a></video>
+<video id="reel" controls playsinline preload="none" poster="film-cover.jpg" aria-label="AdaIR results and experiments, silent with English text" aria-describedby="filmNote" src="adair.mp4"><track kind="captions" src="adair.vtt?v=5f37e18ad0" srclang="en" label="English captions"><a href="adair.mp4">Open the video</a></video>
 <div id="chapters" aria-label="Jump to a chapter"></div>
 </div>
 <p class="fine" id="filmNote">Silent film with English captions. Wipes compare saved predictions with degraded inputs. Some views are cropped for framing. Scores use the full evaluated frames.</p>
@@ -117,12 +117,12 @@
 <small class="chapter" data-zh="03 / 核心发现">03 &nbsp; / &nbsp; Findings</small>
 <h2>What we found</h2>
 <a class="lead" href="#emptyMask"><small data-zh="补充实验 · 探索掩码 ↓">Supplementary study &nbsp; / &nbsp; Explore the mask ↓</small><strong data-zh="相同的模型，为什么裁剪尺寸会改变频率选择？">Same model, different crops. Which frequencies survive?</strong><span data-zh="从 128 × 128 训练裁剪开始，逐层查看掩码何时开启。">Start with a 128 × 128 training patch and see when the low-frequency mask opens in each block.</span></a>
-<div class="numbers"><a href="#demo"><strong>5</strong><span data-zh="复原任务">Restoration tasks</span></a><a href="#results"><strong>1,794</strong><span data-zh="全量测试对">Test pairs</span></a><a href="#lab"><strong>1,014</strong><span data-zh="频域探针运行">Recorded runs</span></a><a href="masks.csv" download><strong>3,042</strong><span data-zh="解码器掩码 ↓">Decoder masks ↓</span></a><a href="#forensicDash"><strong>8,970</strong><span data-zh="CUDA 因果干预">Causal runs</span></a></div>
+<div class="numbers"><a href="#demo"><strong>5</strong><span data-zh="复原任务">Restoration tasks</span></a><a href="#results"><strong>1,794</strong><span data-zh="全量测试对">Test pairs</span></a><a href="#lab"><strong>1,014</strong><span data-zh="频域探针运行">Recorded runs</span></a><a href="masks.csv" download><strong>3,042</strong><span data-zh="解码器掩码 ↓">Decoder masks ↓</span></a><a href="#forensicDash"><strong>8,970</strong><span data-zh="固定权重推理">Fixed-weight runs</span></a></div>
 <div class="stories">
 <a href="#results"><img src="trace/denoise_25-210088-25/output.png" alt="" loading="lazy"><small>Reproduction ↗</small><strong>The largest PSNR gap across all five test sets is approximately 0.02 dB</strong><span>Compare our measurements with Table 5.</span></a>
 <a href="#lab"><img loading="lazy" src="trace/scale-0073_0.8_0.16-512/3/spectrum.png" alt=""><small>Model analysis ↗</small><strong>Four bins hold 88.71% of the energy</strong><span>See what changes when we resize the same city view.</span></a>
 <a href="#overlap" id="storyDark"><img loading="lazy" src="trace/enhance-669-0/output.png" alt=""><small>Mixed degradations ↗</small><strong>Added noise costs 15.26 dB in low light</strong><span>Inspect the bowling lanes before and after adding noise.</span></a>
-<a href="#forensicDash"><div class="storyBadge" aria-hidden="true"><b>+0.487 dB</b><i data-zh="8,970 次干预 · 393/500 提升">8,970 runs · 393/500 up</i><div class="storyMiniBars"><span class="neg" style="height:38%"></span><span style="height:10%"></span><span class="neg" style="height:76%"></span><span class="pos" style="height:100%"></span><span class="neg" style="height:26%"></span></div></div><small data-zh="因果干预 ↗">Causal interventions ↗</small><strong data-zh="跳过 AFLB 反令去雾提升 +0.487 dB（14/14 失败图全改善）">Bypassing AFLB lifts SOTS dehazing by +0.487 dB</strong><span data-zh="强关掩码仅变 ±0.01 dB，而旁路整块缓解了轻雾过复原。">Closing the mask shifts PSNR by ±0.01 dB, while bypassing AFLB improves all 14 SOTS failure cases.</span></a>
+<a href="#forensicDash"><div class="storyBadge" aria-hidden="true"><b>393 / 500</b><span data-zh="去雾 PSNR 高于原模型的图像">SOTS images with higher PSNR</span><meter min="0" max="500" value="393"></meter></div><small data-zh="固定权重干预 ↗">Fixed-weight interventions ↗</small><strong data-zh="仅保留残差路径后，去雾平均 PSNR 提高 0.487 dB">Bypass raises mean dehazing PSNR by 0.487 dB</strong><span data-zh="另外四项任务的平均 PSNR 均下降。">Mean PSNR fell on the other four tasks.</span></a>
 </div></div></section>
 <section id="method"><div class="wrap">
 <small class="chapter" data-zh="04 / 模型方法">04 &nbsp; / &nbsp; Method</small>
@@ -196,20 +196,22 @@
 </div>
 <details><summary>How the walkthrough was recorded</summary><p>We replayed six inputs through AdaIR-5D and recorded block 3 with forward hooks. Every saved RGB prediction matched the original 8-bit result pixel for pixel. We checked the fusion by recomputing the projection of the two gated branches. The sequence animates saved tensors. The browser does not run the network.</p>
 <p>Guides are channel means of inverse-transform magnitudes. Attention and fusion maps show mean absolute activation, scaled independently for visibility. Compare patterns rather than brightness. Spatial weights and channel bars use the same fixed 0–1 scale. The enlarged mask only shows the central 16 × 16 bins.</p></details>
+<details class="studyFold" id="archOverview"><summary data-zh="查看架构与频带融合流程图">Architecture and frequency fusion diagram</summary>
 <figure id="archSchematicCard" class="aiSchematicCard">
   <div class="schematicHead">
     <div>
-      <small data-zh="完整网络架构 · 出版级机制示意图">Full architecture &nbsp; / &nbsp; Publication schematic</small>
+      <small data-zh="完整网络架构 · 解码过程">Full architecture &nbsp; / &nbsp; Decoder stages</small>
       <h4 data-zh="三层频域引导解码器主干与 AFLB 五步数据流">Three frequency-guided decoder stages &amp; AFLB five-step data flow</h4>
     </div>
     <a class="schematicLink" href="assets/architecture-schematic.png" target="_blank" rel="noopener" data-zh="查看高清原图 ↗">Open full diagram ↗</a>
   </div>
   <div class="schematicImgWrap">
-    <img src="assets/architecture-schematic.png" alt="AdaIR encoder, decoder and adaptive frequency learning block schematic" loading="eager">
+    <img src="assets/architecture-schematic.png" alt="AdaIR encoder, decoder and adaptive frequency learning block schematic" loading="lazy">
   </div>
-  <figcaption data-zh="三层自适应频率学习模块（AFLB 1–3）分别接在潜在层及解码器第 3、2 级后。下方可快捷跳转式 1–8 张量维度、8,970 次因果取证，或展开原版矢量 SVG / draw.io 源文件。">Three Adaptive Frequency Learning Blocks (AFLB 1–3) attach after the latent stage and decoder levels 3 and 2. Jump directly to Equations 1–8 or the 8,970-run causal audit below, or expand the original SVG / draw.io diagram.</figcaption>
-  <div class="archQuick"><a href="#equations" data-zh="拆解式 1–8 与张量形状 ↓">Walk through Equations 1–8 ↓</a><a href="#forensicDash" data-zh="查看 24 张量权重审计与 8,970 次干预 ↓">24-tensor audit &amp; 8,970 interventions ↓</a><a href="architecture.svg" target="_blank" rel="noopener" data-zh="打开原始矢量 SVG ↗">Original SVG ↗</a><a href="architecture.drawio" download data-zh="下载可编辑 draw.io ↓">Editable diagram ↓</a></div>
+  <figcaption data-zh="三层自适应频率学习模块（AFLB 1–3）分别接在潜在层及解码器第 3、2 级后。下方可快捷跳转式 1–8 张量维度、8,970 次固定权重实验，或展开原版矢量 SVG / draw.io 源文件。">Three Adaptive Frequency Learning Blocks (AFLB 1–3) attach after the latent stage and decoder levels 3 and 2. Jump directly to Equations 1–8 or the 8,970 fixed-weight runs below, or expand the original SVG / draw.io diagram.</figcaption>
+  <div class="archQuick"><a href="#equations" data-zh="拆解式 1–8 与张量形状 ↑">Walk through Equations 1–8 ↑</a><a href="#forensicDash" data-zh="查看 24 张量权重审计与 8,970 次干预 ↓">24-tensor audit &amp; 8,970 interventions ↓</a><a href="architecture.svg" target="_blank" rel="noopener" data-zh="打开原始矢量 SVG ↗">Original SVG ↗</a><a href="architecture.drawio" download data-zh="下载可编辑 draw.io ↓">Editable diagram ↓</a></div>
 </figure>
+</details>
 <details class="arch"><summary data-zh="展开原始矢量架构图（SVG / draw.io）">Explore the full vector architecture (SVG / draw.io)</summary>
 <a href="architecture.svg" target="_blank" rel="noopener"><img class="diagram" loading="lazy" src="architecture.svg" alt="Encoder, decoder and adaptive frequency learning block"></a>
 <div class="row"><a href="architecture.svg" target="_blank" rel="noopener">Open SVG ↗</a><a href="architecture.drawio" download>Editable diagram ↓</a></div></details>
@@ -323,46 +325,39 @@
 <div><h3 id="forceHeadline"></h3><p id="forceResult"></p></div>
 </div>
 </div>
-<figure id="schematicSlot" class="aiSchematicCard">
-  <div class="schematicHead">
-    <div>
-      <small data-zh="机理概念示意图 · 论文预期 vs. 实际执行与因果审计">Mechanistic schematic &nbsp; / &nbsp; Paper intuition vs. runtime forensics</small>
-      <h3 data-zh="理想自适应掩码 vs. 128×128 空掩码执行路径与 8,970 次因果审计">Paper intuition vs. actual 128×128 execution &amp; 8,970-run causal audit</h3>
-    </div>
-    <a class="schematicLink" href="assets/empty-mask-schematic.png" target="_blank" rel="noopener" data-zh="查看高清原图 ↗">Open full diagram ↗</a>
-  </div>
-  <div class="schematicImgWrap">
-    <img src="assets/empty-mask-schematic.png" alt="Mechanistic comparison of AdaIR paper intuition (adaptive frequency split) vs. actual 128x128 crop execution (empty low-frequency mask, broken integer slicing gradient, zero-query uniform attention) and 8,970-run CUDA causal audit" loading="eager">
-  </div>
-  <figcaption data-zh="左：论文预期的可微自适应低高频切分；中：官方 128×128 训练裁剪下双层整除导致低频掩码全零（H ≤ 64 < 128 ⇒ M_l = 0）、整数切片阻断梯度（grad = None）及零查询均匀通道均值（RMS 0.05–2.52）；右：512 px 阶跃开启与全量 8,970 次固定权重 CUDA 干预汇总。">Left: idealized differentiable adaptive split. Center: on default 128×128 crops, double floor division empties M_l (0 bins), integer slicing leaves rate_conv with grad = None, and zero queries yield uniform channel-mean attention (RMS 0.05–2.52). Right: 512 px+ step opening and 8,970-run fixed-weight CUDA causal audit.</figcaption>
-</figure>
-<div id="forensicDash">
+<details class="studyFold" id="forensicDash">
+  <summary data-zh="权重与干预交互图：去雾平均提高 0.487 dB，另外四项下降">Explore weights and interventions: +0.487 dB on SOTS, declines on four tasks</summary>
+  <ol id="schematicSlot" class="maskPath">
+    <li><strong>128 × 128</strong><span data-zh="训练裁剪对应三层特征边长 16、32、64。">The training crop gives feature widths of 16, 32 and 64.</span></li>
+    <li><strong>⌊H / 128⌋ = 0</strong><span data-zh="先整除再乘预测值，两个半径都为零。整数切片阻断预测器梯度。">Integer division gives zero radii here. Indexing cuts the gradient to the predictor.</span></li>
+    <li><strong data-zh="低频查询为零">Zero low-band query</strong><span data-zh="注意力权重均匀，值向量的均值仍可非零。">Uniform attention can still return a nonzero mean of the value channels.</span></li>
+  </ol>
   <div class="dashGrid">
     <div class="dashCard">
-      <small data-zh="权重与梯度取证 · 24 个关键张量">Weight &amp; gradient forensics &nbsp; / &nbsp; 24 tensors</small>
-      <h3 data-zh="掩码预测层停留在初始化分布，低频查询层纯权重衰减至 0.41×">Mask predictor stays at U(−b, b) init; low query decays to 0.41×</h3>
-      <p class="dashSub" data-zh="悬停任意散点查看精确张量名、参数量与梯度状态；点击上方分组标签可单独高亮对照。">Hover any point for tensor name, parameter count and gradient status. Filter groups to isolate untouched vs. trained layers.</p>
+      <small data-zh="24 个张量与单次反向传播">24 tensors and one backward pass</small>
+      <h3 data-zh="哪些权重的分布接近初始化参考值？">Which weights resemble the initial distribution?</h3>
+      <p class="dashSub" data-zh="点位来自发布权重，梯度来自另一次随机初始化、γ = 0.1 的诊断。单个检查点无法还原训练历史。">Points describe released weights. Gradients come from a separate random initialization with γ = 0.1. One checkpoint cannot reveal the training history.</p>
       <div class="dashPills" id="weightGroupPills" role="group" aria-label="Tensor group filter"></div>
       <div class="dashPlot" id="weightScatter"></div>
     </div>
     <div class="dashCard">
-      <small data-zh="因果推理干预 · 全量 8,970 次 CUDA 运行">Causal interventions &nbsp; / &nbsp; 8,970 CUDA runs</small>
-      <h3 data-zh="强关掩码仅变 ±0.01 dB，跳过整块 AFLB 反令去雾升 +0.487 dB">Closing masks shifts ±0.01 dB; bypassing AFLB lifts dehazing +0.487 dB</h3>
-      <p class="dashSub" data-zh="切换四种固定权重干预模式，查看相对官方原模型（released）的逐任务均值 ΔPSNR 与升降图数。">Switch fixed-weight treatments to compare mean ΔPSNR and per-image win/loss counts against the same-GPU released run.</p>
+      <small data-zh="固定权重下的 8,970 次推理">8,970 fixed-weight runs</small>
+      <h3 data-zh="关闭掩码和旁路 AFLB 有何区别？">How does closing masks compare with bypass?</h3>
+      <p class="dashSub" data-zh="相对同卡原模型，去雾平均 PSNR 在强关时提高 0.0024 dB。旁路只保留 η ⊙ X，平均提高 0.487 dB。">On SOTS, closing masks adds 0.0024 dB on average. Bypass retains only η ⊙ X and adds 0.487 dB. Both use the same-device released run as reference.</p>
       <div class="dashPills" id="ivVariantPills" role="group" aria-label="Intervention treatment"></div>
       <div class="dashPlot" id="interventionChart"></div>
     </div>
   </div>
-  <div class="causalLinkStrip">
-    <small data-zh="统一因果链 · 打通第 07 节失败案例与第 10 节因果干预">Unified causal link &nbsp; / &nbsp; Connecting Failure Cases (#07) &amp; Interventions (#10)</small>
-    <h4 data-zh="为什么跳过 AFLB 反而大幅提升去雾，且与掩码是否开启无关？">Why does bypassing AFLB improve dehazing regardless of mask opening?</h4>
-    <div class="causalStats">
-      <div><strong>14 / 14 (100%)</strong><span data-zh="原本在 SOTS 上失败的 14 张图在 bypass 下 PSNR 全部上升（均增 +0.504 dB，中位数 +0.517 dB）。">Every single one of the 14 SOTS failure images gains PSNR under bypass (mean +0.504 dB, median +0.517 dB).</span></div>
-      <div><strong>+0.605 dB @ ω=0.08</strong><span data-zh="轻雾档位 ω=0.08 收益最高（131/160 = 81.9% 改善），明显高于浓雾 ω=0.16（+0.341 dB）。">Lightest haze (ω = 0.08) gains the most (+0.605 dB, 131/160 up) vs. heavier haze ω = 0.16 (+0.341 dB).</span></div>
-      <div><strong>+0.497 vs +0.459 dB</strong><span data-zh="自然关闭子集（n=375）与自然开启子集（n=125）涨幅几乎相同——证明过度修正源于 AFLB 注意力残差而非掩码开窗。">Naturally closed (n = 375) and naturally open (n = 125) SOTS images gain almost identically—ruling out mask opening as the cause.</span></div>
+  <div class="sotsBreakdown">
+    <small data-zh="去雾实验分组分析">SOTS-Outdoor subgroups</small>
+    <h4 data-zh="旁路后 PSNR 提高，是否也超过了退化输入？">Does higher PSNR under bypass also beat the degraded input?</h4>
+    <div class="sotsStats">
+      <div><strong>14 / 14</strong><span data-zh="原模型至少一项指标下降的 14 张去雾图，旁路后 PSNR 均高于原模型，平均提高 0.504 dB。其中 11 张仍低于退化输入。">All 14 SOTS images with a drop in either metric gained PSNR over the released model (+0.504 dB on average). Eleven still scored below the degraded input.</span></div>
+      <div><strong>+0.605 vs +0.341 dB</strong><span data-zh="文件名末项为 0.08 的 160 张图中，131 张 PSNR 提高。该组均值增幅高于 0.16 组（100 张）。">PSNR rose on 131 of 160 images with filename suffix 0.08. Their mean gain exceeded that of the 100 images with suffix 0.16.</span></div>
+      <div><strong>+0.497 vs +0.459 dB</strong><span data-zh="自然关闭组（375 张）和开启组（125 张）均值都提高。旁路同时跳过掩码和注意力计算，无法单独确定原因。">Mean PSNR rose in both the closed (375) and open (125) groups. Bypass skips both masking and attention, so it cannot isolate their individual effects.</span></div>
     </div>
   </div>
-</div>
+</details>
 <details id="factors" class="studyFold"><summary data-zh="掩码半径推导与实测 α、β">Radius calculation and measured α and β</summary>
 <p data-zh="竖直半径为 ⌊⌊H/128⌋ × α⌋，水平半径为 ⌊⌊W/128⌋ × β⌋。若某一边长为 256–383，第一次整除得到 2，该方向的系数至少为 0.5 时才会保留频点。">The radii are ⌊⌊H/128⌋ × α⌋ and ⌊⌊W/128⌋ × β⌋. For a feature side between 256 and 383, the first division returns 2. Its factor must reach 0.5 to keep any bins on that axis.</p>
 <div class="scroll dataTable text"><table id="radiusTable"><thead><tr><th data-zh="模块">Block</th><th data-zh="特征图（高 × 宽）">Features (H × W)</th><th data-zh="低频带（高 × 宽）">Band (H × W)</th><th data-zh="竖直半径">Vertical radius</th><th data-zh="水平半径">Horizontal radius</th><th data-zh="最小输入（宽 × 高）">Min. input (W × H)</th></tr></thead><tbody></tbody></table></div>
@@ -402,7 +397,7 @@
 <h2>When does the mask become empty?</h2>
 <div class="maskSummary"><div><p>Across 1,014 runs, the first two decoder blocks always produced empty low-frequency masks. Only 48 runs retained any low frequencies in the third block.</p>
 <p class="fine">Each run records three blocks. Runs include repeated scenes under different conditions. An empty mask can still yield a nonzero attention output. <a href="#traces">Inspect the decoder ↓</a> · <a href="#emptyMask" data-zh="估算掩码半径 ↑">Estimate the radii ↑</a></p></div>
-<div id="maskCounts"><small>Nonempty masks per block</small><!--MASK_COUNTS--></div></div></div>
+<div id="maskCounts"><small>Nonempty masks per block</small><!--MASK_COUNTS--></div></div>
 <h3>Same view, different resolution</h3>
 <p>We resized a fixed crop of the glass towers. In block 3, the learned factors barely moved. Rounding the radii down to whole bins changed the central mask from empty to 2 × 2. Select a size to inspect the recorded features.</p>
 <div id="scaleStrip"></div>
@@ -434,6 +429,6 @@
 <p>Evaluation images come from BSD68 (color), Rain100L, RESIDE SOTS-Outdoor, GoPro and LOL-v1. See the <a href="https://github.com/c-yn/AdaIR/blob/main/INSTALL.md" target="_blank" rel="noopener">authors’ data guide</a> for dataset sources. Visual references for the presentation include <a href="https://rover-xingyu.github.io/LoopViM/" target="_blank" rel="noopener">LoopViM</a>, <a href="https://cat-4d.github.io/" target="_blank" rel="noopener">CAT4D</a> and <a href="https://kaist-viclab.github.io/AVSR-Diff/" target="_blank" rel="noopener">AVSR-Diff</a>.</p>
 <div class="buttons"><a href="masks.csv" download>3,042 mask records ↓</a><a href="conditions.csv" download>Experiment scores ↓</a><a href="https://arxiv.org/abs/2403.14614" target="_blank" rel="noopener">arXiv ↗</a></div></details>
 </div></section></main><footer class="wrap row">AdaIR · ICLR 2025 reproduction<a href="#top">Back to top ↑</a></footer>
-<script src="samples.js"></script><script src="data.js"></script><script src="fft.js"></script><script src="lab.js"></script><script src="project.js?v=c73145d515"></script><script src="insights.js"></script><script src="visuals.js"></script><script src="study/records.js"></script><script src="studio.js"></script><script src="sweep.js"></script><script src="tour.js"></script><script src="spectra.js"></script><script src="audit.js"></script><script src="natural-masks.js"></script><script src="interventions.js"></script><script src="explain.js"></script><script src="upgrade.js?v=20261229"></script>
+<script src="samples.js"></script><script src="data.js"></script><script src="fft.js"></script><script src="lab.js"></script><script src="project.js?v=c73145d515"></script><script src="insights.js"></script><script src="visuals.js"></script><script src="study/records.js"></script><script src="studio.js"></script><script src="sweep.js"></script><script src="tour.js"></script><script src="spectra.js"></script><script src="audit.js"></script><script src="natural-masks.js"></script><script src="interventions.js"></script><script src="explain.js"></script><script src="upgrade.js?v=39324a27c4"></script>
 <script src="scores.js"></script><script src="gains.js"></script>
 <script src="navigation.js?v=299d015a06"></script></body></html>

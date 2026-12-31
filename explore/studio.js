@@ -672,31 +672,45 @@ el('sweep').onclick = () => {
 function present() {
   const order = slides();
   chapter = Math.min(chapter, order.length - 1);
-  el('jump').replaceChildren(...order.map((idx, i) => new Option(idx === 'forensics' ? t('Mechanistic Forensics', '机理取证 · 8,970 次干预') : taskName(SAMPLES[idx]), i)));
+  el('jump').replaceChildren(...order.map((idx, i) => new Option(idx === 'forensics' ? t('Fixed-weight interventions', '固定权重干预') : taskName(SAMPLES[idx]), i)));
   el('jump').value = chapter;
-  if (order[chapter] === 'forensics') {
-    const s = SAMPLES[15];
-    el('heading').textContent = t('Empty-Mask Forensics & 8,970 CUDA Interventions', '空掩码取证与 8,970 次 CUDA 因果干预');
+  const comparing = order[chapter] === 'forensics';
+  el('page').textContent = (chapter + 1) + ' / ' + order.length;
+  el('play').textContent = timer ? t('Pause', '暂停') : t('Play', '自动播放');
+  el('effects').hidden = !comparing;
+  el('wipe').hidden = el('sweep').hidden = el('slideTools').querySelector('span').hidden = comparing;
+  if (comparing) {
+    el('heading').textContent = t('Closing masks vs. bypassing attention', '关闭掩码与旁路注意力的对照');
+    el('inspectSlide').textContent = t('Explore interventions ↗', '查看干预实验 ↗');
     el('inspectSlide').onclick = () => { location.href = '../index.html#forensicDash'; };
-    const score = (label, value) => {
-      const node = document.createElement('div'), number = document.createElement('strong');
-      number.textContent = value; node.append(label, number); return node;
-    };
-    el('slideStats').replaceChildren(
-      score(t('Natural mask openings (1/2/3)', '三层自然开启 (1/2/3)'), '0 / 0 / 1,236'),
-      score(t('Mask closure ΔPSNR', '强关掩码 ΔPSNR'), '±0.01 dB'),
-      score(t('Bypass AFLB on SOTS', '跳过 AFLB 去雾收益'), '+0.487 dB (14/14 fails ↑)')
-    );
-    el('page').textContent = chapter + 1 + ' / ' + order.length;
-    el('before').src = asset(s, 'input');
-    el('after').src = asset(s, 'restored');
+    const get = (task, variant) => INTERVENTIONS.summary.find(r => r.task === task && r.variant === variant);
+    const delta = r => (r.delta_db > 0 ? '+' : '') + r.delta_db.toFixed(4);
+    const table = document.createElement('table');
+    table.createCaption().textContent = t('Mean ΔPSNR vs. the released model (dB)', '相对原模型的平均 ΔPSNR（dB）');
+    const head = table.createTHead().insertRow();
+    for (const label of [t('Task','任务'),t('Closed','关闭掩码'),t('Bypass','旁路')]) {
+      const cell = document.createElement('th');
+      cell.textContent = label;
+      head.append(cell);
+    }
+    const body = table.createTBody();
+    for (const task of Object.keys(tasks)) {
+      const row = body.insertRow();
+      row.insertCell().textContent = t(...tasks[task]);
+      for (const variant of ['closed','bypass']) row.insertCell().textContent = delta(get(task, variant));
+      if (task === 'dehaze') row.className = 'sots';
+    }
+    el('effects').replaceChildren(table);
+    const haze = get('dehaze','bypass');
+    el('slideStats').textContent = t(
+      'Bypass improved PSNR on ' + haze.psnr_up + ' of ' + haze.n + ' SOTS images. Mean PSNR fell on the other four tasks.',
+      '旁路后，SOTS 中 ' + haze.n + ' 张有 ' + haze.psnr_up + ' 张 PSNR 提高。其他四项任务的平均 PSNR 均下降。');
     el('note').textContent = t(
-      'Double floor division zeroes all training masks on 128×128 crops (grad=None on 24,360 params). Bypassing AFLB lifts 393/500 SOTS images including all 14 failure cases.',
-      '默认 128×128 训练裁剪下双层整除使掩码恒为空（24,360 参数梯度缺失）；推理期跳过整块 AFLB 使 SOTS 393/500 张变好，14/14 失败图 PSNR 全部上升。'
-    );
-    el('play').textContent = timer ? t('Pause', '暂停') : t('Play', '自动播放');
+      'Closing masks keeps attention active. Bypass keeps only η ⊙ X. All 14 SOTS exceptions gained PSNR over the released model, but 11 still scored below the input.',
+      '关闭掩码时注意力仍参与计算，旁路只保留 η ⊙ X。14 张去雾异常图相对原模型的 PSNR 均提高，但其中 11 张仍低于退化输入。');
     return;
   }
+  el('inspectSlide').textContent = t('Inspect gain map ↗','查看这张图的增益图 ↗');
   const s = SAMPLES[order[chapter]];
   el('heading').textContent = taskName(s) + ' · ' + s.id;
   el('inspectSlide').onclick = () => inspectSample(s);
@@ -712,7 +726,6 @@ function present() {
     score(t('Image SSIM','单图 SSIM'),s.input_ssim.toFixed(4)+' → '+s.restored_ssim.toFixed(4)),
     score(t('Test mean','测试集均值')+' · '+avg.n+t(' pairs',' 对'),Number(avg.restored_psnr_db).toFixed(2)+' dB / '+Number(avg.restored_ssim).toFixed(4))
   );
-  el('page').textContent = chapter + 1 + ' / ' + order.length;
   el('before').src = asset(s, 'input');
   el('after').src = asset(s, 'restored');
   const prompts = {
@@ -723,7 +736,6 @@ function present() {
     deblur: t('Inspect the contours of moving objects.', '观察运动物体的轮廓。'),
   };
   el('note').textContent = prompts[s.task];
-  el('play').textContent = timer ? t('Pause', '暂停') : t('Play', '自动播放');
 }
 function stop() {
   clearInterval(timer);

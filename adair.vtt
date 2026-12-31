@@ -10,7 +10,7 @@ Independent reproduction across haze, low light, rain, Gaussian noise and motion
 Matched scene comparison: rain leaves directional spectral bands, while noise spreads diffusely.
 
 00:36.000 --> 00:43.000
-Resolution threshold: on the 512 px city crop, four central frequency bins capture 88.71% of projected energy.
+In our resolution sweep, on the 512 px city crop, four central frequency bins capture 88.71% of projected energy.
 
 00:43.000 --> 00:49.000
 Inside AFLB 3: the high branch weights spatial locations while the low branch weights feature channels.
@@ -19,4 +19,5 @@ Inside AFLB 3: the high branch weights spatial locations while the low branch we
 Compound degradation stress test: adding σ = 25 noise to LOL-v1 drops mean PSNR from 23.00 to 7.74 dB.
 
 00:55.000 --> 01:00.000
-Full 1,794-pair benchmark verified within 0.022 dB of Table 5, plus 8,970 causal mask interventions.
+Across 1,794 pairs, the largest task mean PSNR gap
+from Table 5 is approximately 0.02 dB.

@@ -164,7 +164,7 @@ function display(t,i){
 }
 $('detailsToggle').onclick=()=>{
  const open=$('patches').hidden;$('patches').hidden=!open;
- $('detailsToggle').textContent=open?'Hide crops −':'Compare crops +';
+ $('detailsToggle').textContent=open?'Hide crops −':'Compare crops ＋';
  $('detailsToggle').setAttribute('aria-expanded',open);crop();
 };
 for(const [k,[name,d]] of Object.entries(labels)){

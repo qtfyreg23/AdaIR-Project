@@ -75,7 +75,7 @@ python -m http.server 8000 --bind 127.0.0.1
 | Files | Purpose |
 | --- | --- |
 | [index.html](index.html), [site.css](site.css), [project.js](project.js) | Page layout, viewer, metrics and navigation |
-| [upgrade.css](upgrade.css), [upgrade.js](upgrade.js), [adair.vtt](adair.vtt) | Reviewer TL;DR bar, Table 5 SOTA context, interactive 24-tensor/8,970-run forensic charts and film captions |
+| [upgrade.css](upgrade.css), [upgrade.js](upgrade.js), [adair.vtt](adair.vtt) | Highlights, Table 5 baselines, weight and intervention charts, and film captions |
 | [explore/](explore/) | Four-view Interactive Studio (Gain map, Blind test, Local FFT, Present) and bilingual toggle |
 | [gains.js](gains.js), [gains.css](gains.css), [scores.js](scores.js) | Per-image histograms, image inspector and offline scores from [per-image.csv](per-image.csv) |
 | [insights.js](insights.js), [studio.js](studio.js), [visuals.js](visuals.js) | Paper comparisons, recorded animation, shared scenes and canvas effects |
