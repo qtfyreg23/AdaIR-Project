@@ -44,11 +44,11 @@ async function main(){
     await page.goto(pathToFileURL(path.join(root, 'index.html')).href);
     const chapters = ['demo','filmTour','overview','method','results','gains','limits',
       'paired','tests','emptyMask','lab','traces','fft','citation'];
-    assert.deepEqual(await page.locator('#nav a').evaluateAll(links => links.map(a => a.hash.slice(1))), chapters);
+    assert.deepEqual(await page.locator('#nav a:not([href="#forensicDash"])').evaluateAll(links => links.map(a => a.hash.slice(1))), chapters);
     assert.deepEqual(await page.locator('.chapter').evaluateAll(labels => labels.map(label =>
       [label.closest('[id]').id, label.textContent.slice(0,2)])),
       chapters.map((id,i) => [id, String(i+1).padStart(2,'0')]));
-    assert.equal(await page.locator('.studyFold[open]').count(), 0);
+    assert.deepEqual(await page.locator('.studyFold[open]').evaluateAll(items => items.map(el => el.id)), ['archOverview', 'forensicDash']);
     assert.equal(await page.locator('#nav a[href="#emptyMask"]').count(), 1);
     assert.match(await page.innerText('#results h3'), /1,794/);
     assert.equal(await page.locator('.studioLinks a').count(),4);

@@ -76,7 +76,11 @@
     else if (opened && e.target.matches('.nav-panel a')) show(opened, true);
   });
   nav.onclick = e => {
-    if (e.target.closest('a')) menu(false);
+    const link = e.target.closest('a');
+    if (!link) return;
+    const target = document.querySelector(link.hash);
+    if (target instanceof HTMLDetailsElement) target.open = true;
+    menu(false);
   };
   function dismiss(e) {
     if (toggle.contains(e.target) || language.contains(e.target)) return;

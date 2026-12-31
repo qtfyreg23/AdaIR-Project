@@ -10,7 +10,7 @@ const base = process.env.SITE || 'http://127.0.0.1:8100/';
     page.on('pageerror', e => errors.push(e.message));
     page.setDefaultTimeout(8000);
     await page.goto(base);
-    assert.equal(await page.locator('#forensicDash[open]').count(),0);
+    assert.equal(await page.locator('#forensicDash[open]').count(),1);
     await page.evaluate(() => { document.getElementById('reel').textTracks[0].mode = 'hidden'; });
     await page.waitForFunction(() => document.getElementById('reel').textTracks[0].cues?.length === 7);
     await page.click('.reviewerGuide a[href="#forensicDash"]');
@@ -22,7 +22,9 @@ const base = process.env.SITE || 'http://127.0.0.1:8100/';
       for (let i=0;i<n;i++) await buttons.nth(i).click();
       await buttons.first().click();
     }
-    await page.click('#archOverview summary');
+    assert.equal(await page.locator('#archOverview[open] img[src="architecture.svg"]').count(),1);
+    assert.equal(await page.locator('#archOverview .archQuick a').count(),4);
+    await page.locator('#archOverview img').scrollIntoViewIfNeeded();
     await page.locator('#archOverview img').evaluate(img => img.decode());
     for (const lang of ['en','zh-CN']) {
       if (lang !== 'en') await page.click('#language');

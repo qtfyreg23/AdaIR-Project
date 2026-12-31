@@ -41,8 +41,11 @@ async function check(browser, mobile) {
     assert.equal(await page.getAttribute('html','lang'),lang);
     assert.equal(await page.textContent('#resultsToggle'),lang==='en'?'Results':'评测结果');
     const ids = await page.locator('#nav a').evaluateAll(links=>links.map(link=>link.hash));
-    assert.equal(ids.length,14);
+    assert.equal(ids.length,15);
+    assert.equal(await page.textContent('#researchPanel a[href="#forensicDash"] span:first-child'),
+      lang==='en'?'Weights and interventions':'权重与干预实验');
     for (const id of ids) {
+      if (id === '#forensicDash') await page.evaluate(() => document.querySelector('#forensicDash').open=false);
       if (mobile) await click('#menu');
       const sel = '#nav a[href="' + id + '"]';
       const button = await page.locator(sel).evaluate(a=>a.closest('.nav-group')?.querySelector('button').id);
@@ -52,6 +55,10 @@ async function check(browser, mobile) {
       if (id === '#lab' && !mobile) await shot('research-'+lang);
       await click(!mobile && id==='#filmTour' ? 'header .paper' : sel);
       await page.waitForSelector(sel+'[aria-current="location"]',{state:'attached'});
+      if (id === '#forensicDash') {
+        assert(await page.isVisible('#forensicDash[open] .dashGrid'));
+        assert(await page.locator('#forensicDash').evaluate(el => el.getBoundingClientRect().top >= document.querySelector('header').getBoundingClientRect().bottom - 1));
+      }
       if (button) assert(await page.locator('#'+button).evaluate(el=>el.classList.contains('active')));
       assert.equal(await page.locator('.nav-panel:visible').count(),0);
       if (mobile) assert(await page.isHidden('#nav'));

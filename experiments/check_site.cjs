@@ -133,7 +133,7 @@ await p.evaluate(async()=>{
 await snap('residual');
 await p.click('#pairWalk button:last-child');assert.equal(await p.inputValue('#walkScene'),'derain-rain-050-0');
 await p.click('#methodSteps button:last-child');
-await p.click('.arch summary');
+if (!await p.locator('.arch[open]').count()) await p.click('.arch summary');
 await p.locator('.diagram').scrollIntoViewIfNeeded();
 await p.waitForFunction(()=>document.querySelector('.diagram').naturalWidth>0);
 await p.locator('.diagram').evaluate(im=>im.decode());
